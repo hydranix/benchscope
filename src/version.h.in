@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+namespace benchscope {
+inline constexpr const char *kVersion = "@PROJECT_VERSION@";
+inline constexpr const char *kAppId = "@BENCHSCOPE_APP_ID@";
+inline constexpr const char *kHomepage = "@PROJECT_HOMEPAGE_URL@";
+} // namespace benchscope

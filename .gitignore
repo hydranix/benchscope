@@ -1,0 +1,45 @@
+# Build output
+/build*/
+/out/
+/cmake-build-*/
+CMakeUserPresets.json
+compile_commands.json
+.cache/
+.qmlls.ini
+
+# makepkg
+*.pkg.tar*
+*.src.tar*
+*.log
+packaging/*/src/
+packaging/*/pkg/
+packaging/*/build/
+packaging/aur/*/src/
+packaging/aur/*/pkg/
+packaging/aur/*/benchscope/
+packaging/aur/*/*.tar.gz
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.user
+*.user.*
+*.swp
+*~
+.kdev4/
+*.kdev4
+
+# OS
+.DS_Store
+.directory
+
+# Local environment and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Captures produced while testing
+/captures/
+*.mkv
+*.mp4

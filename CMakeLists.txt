@@ -1,0 +1,44 @@
+cmake_minimum_required(VERSION 3.25)
+
+project(benchscope
+    VERSION 0.0.1
+    DESCRIPTION "Low-latency viewer for USB microscopes on the electronics repair bench"
+    HOMEPAGE_URL "https://github.com/hydranix/benchscope"
+    LANGUAGES CXX)
+
+set(BENCHSCOPE_APP_ID "io.github.hydranix.benchscope")
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+option(BENCHSCOPE_BUILD_TESTS "Build unit tests" ON)
+option(BENCHSCOPE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+
+find_package(ECM 6.0 REQUIRED NO_MODULE)
+list(APPEND CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
+include(KDEInstallDirs)
+include(ECMInstallIcons)
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2)
+find_package(KF6Kirigami 6.0 REQUIRED)
+
+qt_standard_project_setup(REQUIRES 6.8)
+
+add_compile_options(-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wno-sign-conversion)
+if(BENCHSCOPE_WARNINGS_AS_ERRORS)
+    add_compile_options(-Werror)
+endif()
+
+add_subdirectory(src)
+
+if(BENCHSCOPE_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
+install(FILES data/${BENCHSCOPE_APP_ID}.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+install(FILES data/${BENCHSCOPE_APP_ID}.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
+install(FILES data/icons/${BENCHSCOPE_APP_ID}.svg
+        DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)

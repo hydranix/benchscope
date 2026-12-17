@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.hydranix.benchscope</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>BenchScope</name>
+  <summary>Low-latency viewer for USB microscopes</summary>
+  <description>
+    <p>
+      BenchScope is a dedicated viewer for inexpensive USB (UVC) microscopes,
+      built for electronics repair and inspection work. It shows a low-latency
+      live feed and lets you capture images and video, annotate and measure what
+      you see, and adjust the image both through the camera's own controls and
+      in software.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.hydranix.benchscope.desktop</launchable>
+  <url type="homepage">https://github.com/hydranix/benchscope</url>
+  <url type="bugtracker">https://github.com/hydranix/benchscope/issues</url>
+  <developer id="io.github.hydranix">
+    <name>Hydranix</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.0.1" date="2026-12-16">
+      <description><p>Initial project skeleton.</p></description>
+    </release>
+  </releases>
+</component>

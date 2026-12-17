@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=BenchScope
+GenericName=Microscope Viewer
+Comment=View, capture and annotate a USB microscope feed
+Exec=benchscope %U
+Icon=io.github.hydranix.benchscope
+Terminal=false
+Categories=Qt;KDE;Graphics;Viewer;
+Keywords=microscope;camera;webcam;uvc;v4l2;pcb;solder;repair;inspection;
+StartupNotify=true
+StartupWMClass=benchscope
