@@ -75,6 +75,9 @@ private Q_SLOTS:
     {
         QVERIFY(devicePathLess(QStringLiteral("/dev/video2"), QStringLiteral("/dev/video10")));
         QVERIFY(!devicePathLess(QStringLiteral("/dev/video10"), QStringLiteral("/dev/video2")));
+        QVERIFY(devicePathLess(QStringLiteral("/dev/video0"), QStringLiteral("/dev/video1")));
+        QVERIFY(devicePathLess(QStringLiteral("/dev/video"), QStringLiteral("/dev/video0")));
+        QVERIFY(!devicePathLess(QStringLiteral("/dev/video3"), QStringLiteral("/dev/video3")));
     }
 
     void frameRates()
