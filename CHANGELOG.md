@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [0.0.2] - 2026-12-19
+
+### Added
+
+- V4L2 device discovery: capture nodes, formats, frame sizes and frame rates (metadata and codec nodes are filtered out)
+- Hotplug monitoring through udev, exposed as a device list model
+- `--list-devices` command-line option prints every camera with its formats, sizes and frame rates
+- QML lint test and continuous integration on Arch Linux
+
 ## [0.0.1] - 2026-12-16
 
 ### Added

@@ -1,27 +1,85 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Hydranix
 
+#include "camera/DeviceListing.h"
+#include "camera/DeviceMonitor.h"
 #include "version.h"
 
 #include <QCommandLineParser>
+#include <QCoreApplication>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 
-int main(int argc, char *argv[])
+namespace {
+
+void setupApplication()
+{
+    QCoreApplication::setApplicationName(QStringLiteral("benchscope"));
+    QCoreApplication::setApplicationVersion(QString::fromLatin1(benchscope::kVersion));
+    QCoreApplication::setOrganizationDomain(QStringLiteral("hydranix.github.io"));
+}
+
+void processArguments(QCommandLineParser &parser, const QCoreApplication &app)
+{
+    parser.setApplicationDescription(
+        QCoreApplication::translate("BenchScope", "Low-latency USB microscope viewer"));
+    parser.addHelpOption();
+    parser.addVersionOption();
+    parser.addOption({ QStringLiteral("list-devices"),
+        QCoreApplication::translate(
+            "BenchScope", "List the connected capture devices with their formats and exit.") });
+    parser.process(app);
+}
+
+bool requestsConsoleOnly(int argc, char *argv[])
+{
+    constexpr const char *consoleOptions[]
+        = { "--list-devices", "--help", "-h", "--help-all", "--version", "-v" };
+    for (int i = 1; i < argc; ++i) {
+        for (const char *option : consoleOptions) {
+            if (std::strcmp(argv[i], option) == 0) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+int runConsole(int argc, char *argv[])
+{
+    QCoreApplication app(argc, argv);
+    setupApplication();
+    QCommandLineParser parser;
+    processArguments(parser, app);
+    if (!parser.isSet(QStringLiteral("list-devices"))) {
+        parser.showHelp(EXIT_FAILURE);
+    }
+
+    benchscope::DeviceMonitor monitor;
+    if (!monitor.enumerate()) {
+        std::fputs(qPrintable(QCoreApplication::translate("BenchScope", "Cannot enumerate devices.")
+                       + QLatin1Char('\n')),
+            stderr);
+        return EXIT_FAILURE;
+    }
+    const QString listing = benchscope::formatDeviceListing(monitor.devices());
+    std::fputs(qPrintable(listing), stdout);
+    return EXIT_SUCCESS;
+}
+
+int runViewer(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
-    QGuiApplication::setApplicationName(QStringLiteral("benchscope"));
+    setupApplication();
     QGuiApplication::setApplicationDisplayName(QStringLiteral("BenchScope"));
-    QGuiApplication::setApplicationVersion(QString::fromLatin1(benchscope::kVersion));
-    QGuiApplication::setOrganizationDomain(QStringLiteral("hydranix.github.io"));
     QGuiApplication::setDesktopFileName(QString::fromLatin1(benchscope::kAppId));
 
     QCommandLineParser parser;
-    parser.setApplicationDescription(QStringLiteral("Low-latency USB microscope viewer"));
-    parser.addHelpOption();
-    parser.addVersionOption();
-    parser.process(app);
+    processArguments(parser, app);
 
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {
         QQuickStyle::setStyle(QStringLiteral("org.kde.desktop"));
@@ -34,4 +92,11 @@ int main(int argc, char *argv[])
     engine.loadFromModule("io.github.hydranix.benchscope", "Main");
 
     return QGuiApplication::exec();
+}
+
+} // namespace
+
+int main(int argc, char *argv[])
+{
+    return requestsConsoleOnly(argc, argv) ? runConsole(argc, argv) : runViewer(argc, argv);
 }

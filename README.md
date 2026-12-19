@@ -13,6 +13,13 @@ the tools you actually use while soldering and inspecting boards one click away.
 > from scratch and is not usable yet. Features below describe the goal for the
 > first beta (0.1.0); see [CHANGELOG.md](CHANGELOG.md) for what has landed.
 
+## Usage
+
+```sh
+benchscope                 # start the viewer
+benchscope --list-devices  # list capture devices with their formats, sizes and frame rates
+```
+
 ## Planned features
 
 **Viewing**
