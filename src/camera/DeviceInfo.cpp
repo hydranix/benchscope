@@ -3,7 +3,6 @@
 
 #include "camera/DeviceInfo.h"
 
-#include <QCollator>
 #include <QStringList>
 #include <linux/videodev2.h>
 
@@ -44,12 +43,32 @@ QString DeviceInfo::formatSummary() const
 
 bool devicePathLess(const QString &a, const QString &b)
 {
-    static const QCollator collator = [] {
-        QCollator c;
-        c.setNumericMode(true);
-        return c;
-    }();
-    return collator.compare(a, b) < 0;
+    qsizetype i = 0;
+    qsizetype j = 0;
+    while (i < a.size() && j < b.size()) {
+        if (a.at(i).isDigit() && b.at(j).isDigit()) {
+            const qsizetype startA = i;
+            const qsizetype startB = j;
+            while (i < a.size() && a.at(i).isDigit()) {
+                ++i;
+            }
+            while (j < b.size() && b.at(j).isDigit()) {
+                ++j;
+            }
+            const qulonglong numberA = QStringView(a).sliced(startA, i - startA).toULongLong();
+            const qulonglong numberB = QStringView(b).sliced(startB, j - startB).toULongLong();
+            if (numberA != numberB) {
+                return numberA < numberB;
+            }
+            continue;
+        }
+        if (a.at(i) != b.at(j)) {
+            return a.at(i) < b.at(j);
+        }
+        ++i;
+        ++j;
+    }
+    return a.size() - i < b.size() - j;
 }
 
 } // namespace benchscope
