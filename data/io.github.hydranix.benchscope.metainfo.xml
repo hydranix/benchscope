@@ -22,6 +22,9 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.0.2" date="2026-12-19">
+      <description><p>Camera discovery with hotplug support and a --list-devices command-line option.</p></description>
+    </release>
     <release version="0.0.1" date="2026-12-16">
       <description><p>Initial project skeleton.</p></description>
     </release>

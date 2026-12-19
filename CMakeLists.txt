@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(benchscope
-    VERSION 0.0.1
+    VERSION 0.0.2
     DESCRIPTION "Low-latency viewer for USB microscopes on the electronics repair bench"
     HOMEPAGE_URL "https://github.com/hydranix/benchscope"
     LANGUAGES CXX)
@@ -23,6 +23,8 @@ include(ECMInstallIcons)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2)
 find_package(KF6Kirigami 6.0 REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(UDEV REQUIRED IMPORTED_TARGET libudev)
 
 qt_standard_project_setup(REQUIRES 6.8)
 
@@ -36,6 +38,15 @@ add_subdirectory(src)
 if(BENCHSCOPE_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
+
+    find_program(BENCHSCOPE_QMLLINT qmllint
+        HINTS ${Qt6_DIR}/../../../bin /usr/lib/qt6/bin)
+    if(BENCHSCOPE_QMLLINT)
+        add_test(NAME qmllint
+            COMMAND ${BENCHSCOPE_QMLLINT}
+                -I ${KDE_INSTALL_FULL_QMLDIR} -I ${Qt6_DIR}/../../../qml
+                ${CMAKE_CURRENT_SOURCE_DIR}/src/qml/Main.qml)
+    endif()
 endif()
 
 install(FILES data/${BENCHSCOPE_APP_ID}.desktop DESTINATION ${KDE_INSTALL_APPDIR})

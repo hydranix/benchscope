@@ -1,3 +1,14 @@
+qt_add_library(benchscope_core STATIC
+    app/Log.cpp
+    camera/DeviceInfo.cpp
+    camera/DeviceListing.cpp
+    camera/DeviceListModel.cpp
+    camera/DeviceMonitor.cpp
+    camera/V4l2Device.cpp
+)
+target_include_directories(benchscope_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(benchscope_core PUBLIC Qt6::Core PRIVATE PkgConfig::UDEV)
+
 qt_add_executable(benchscope
     main.cpp
 )
@@ -13,6 +24,7 @@ qt_add_qml_module(benchscope
 )
 
 target_link_libraries(benchscope PRIVATE
+    benchscope_core
     Qt6::Core
     Qt6::Gui
     Qt6::Qml

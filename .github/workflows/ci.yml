@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm base-devel cmake ninja extra-cmake-modules qt6-base \
+            qt6-declarative qt6-shadertools kirigami qqc2-desktop-style systemd-libs clang \
+            appstream desktop-file-utils git
+
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBENCHSCOPE_WARNINGS_AS_ERRORS=ON
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Check formatting
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          clang-format --dry-run --Werror $(git ls-files '*.cpp' '*.h')
+
+      - name: Validate metadata
+        run: |
+          appstreamcli validate --no-net data/*.metainfo.xml
+          desktop-file-validate data/*.desktop
