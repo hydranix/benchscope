@@ -41,6 +41,9 @@ ShortcutModel::ShortcutModel(QObject *parent)
     add(QStringLiteral("crosshair"), tr("Show or hide the crosshair"), Qt::Key_C);
     add(QStringLiteral("grid"), tr("Show or hide the grid"), Qt::Key_G);
     add(QStringLiteral("scaleBar"), tr("Show or hide the scale bar"), Qt::Key_B);
+    add(QStringLiteral("peaking"), tr("Focus peaking"), Qt::Key_P);
+    add(QStringLiteral("focusMeter"), tr("Focus meter"), Qt::Key_N);
+    add(QStringLiteral("addToStack"), tr("Add the picture to the focus stack"), Qt::Key_S);
     add(QStringLiteral("sidePanel"), tr("Show or hide the side panel"), Qt::Key_F9);
 }
 

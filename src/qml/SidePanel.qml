@@ -15,6 +15,8 @@ Rectangle {
             "image": imagePage,
             "camera": cameraPage,
             "measure": measurePage,
+            "focus": focusPage,
+            "compare": comparePage,
             "capture": capturePage
         })
 
@@ -67,6 +69,18 @@ Rectangle {
             }
 
             RailButton {
+                panel: "focus"
+                icon.name: "zoom-select"
+                text: qsTr("Focus")
+            }
+
+            RailButton {
+                panel: "compare"
+                icon.name: "view-split-left-right"
+                text: qsTr("Compare")
+            }
+
+            RailButton {
                 panel: "capture"
                 icon.name: "folder-pictures"
                 text: qsTr("Capture")
@@ -105,6 +119,18 @@ Rectangle {
         id: measurePage
 
         MeasurePanel {}
+    }
+
+    Component {
+        id: focusPage
+
+        FocusPanel {}
+    }
+
+    Component {
+        id: comparePage
+
+        ComparePanel {}
     }
 
     Component {

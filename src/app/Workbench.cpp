@@ -7,6 +7,7 @@
 
 #include <QClipboard>
 #include <QGuiApplication>
+#include <QImageReader>
 #include <QJSEngine>
 
 namespace benchscope {
@@ -23,6 +24,7 @@ Workbench::Workbench(QObject *parent)
     : QObject(parent)
     , m_camera(&m_monitor)
     , m_capture(&m_camera, [this] { return captureLook(); })
+    , m_focusAids(&m_camera, [this] { return m_adjustments.pipeline(); })
     , m_panel(Settings().value(kPanelKey, QStringLiteral("image")).toString())
 {
     s_instance = this;
@@ -40,6 +42,11 @@ Workbench::Workbench(QObject *parent)
         if (m_camera.state() == CameraController::State::Disconnected) {
             m_controls.detach();
         }
+    });
+
+    connect(&m_focusAids, &FocusController::merged, &m_capture, [this](const QImage &image) {
+        // The stack is in camera orientation; save it the way it is seen.
+        m_capture.saveImage(image.transformed(m_view.orientation()), QStringLiteral("-stack"));
     });
 
     const auto updateLook = [this] { m_capture.updateLook(); };
@@ -111,6 +118,33 @@ void Workbench::copyMeasurements() const
 {
     const Scale scale = m_calibration.scaleFor(m_view.imageSize().width());
     QGuiApplication::clipboard()->setText(m_annotations.report(scale));
+}
+
+void Workbench::loadReference(const QUrl &file)
+{
+    QImageReader reader(file.toLocalFile());
+    reader.setAutoTransform(true);
+    const QImage image = reader.read();
+    if (image.isNull()) {
+        Q_EMIT m_reference.failed(tr("Cannot open the picture: %1").arg(reader.errorString()));
+        return;
+    }
+    // Saved pictures have the orientation of the screen, the overlay needs the camera's.
+    m_reference.setImage(image.transformed(m_view.orientation().inverted()));
+}
+
+void Workbench::keepAsReference()
+{
+    if (const FramePtr frame = m_camera.frame()) {
+        m_reference.setImage(renderFrame(*frame, m_adjustments.pipeline()));
+    }
+}
+
+void Workbench::alignReference()
+{
+    if (const FramePtr frame = m_camera.frame()) {
+        m_reference.alignTo(renderFrame(*frame, m_adjustments.pipeline()));
+    }
 }
 
 } // namespace benchscope

@@ -9,10 +9,12 @@
 #include "camera/DeviceListModel.h"
 #include "camera/DeviceMonitor.h"
 #include "capture/CaptureController.h"
+#include "focus/FocusController.h"
 #include "overlay/Annotations.h"
 #include "overlay/Calibration.h"
 #include "overlay/Guides.h"
 #include "render/Adjustments.h"
+#include "render/Reference.h"
 #include "render/ViewTransform.h"
 
 #include <QObject>
@@ -38,6 +40,8 @@ class Workbench : public QObject {
     Q_PROPERTY(benchscope::Calibration *calibration READ calibration CONSTANT)
     Q_PROPERTY(benchscope::Guides *guides READ guides CONSTANT)
     Q_PROPERTY(benchscope::CaptureController *capture READ capture CONSTANT)
+    Q_PROPERTY(benchscope::FocusController *focusAids READ focusAids CONSTANT)
+    Q_PROPERTY(benchscope::Reference *reference READ reference CONSTANT)
     Q_PROPERTY(benchscope::ShortcutModel *shortcuts READ shortcuts CONSTANT)
     // Name of the open side panel, empty when it is closed.
     Q_PROPERTY(QString panel READ panel WRITE setPanel NOTIFY panelChanged)
@@ -66,6 +70,8 @@ public:
     Calibration *calibration() { return &m_calibration; }
     Guides *guides() { return &m_guides; }
     CaptureController *capture() { return &m_capture; }
+    FocusController *focusAids() { return &m_focusAids; }
+    Reference *reference() { return &m_reference; }
     ShortcutModel *shortcuts() { return &m_shortcuts; }
     QString panel() const { return m_panel; }
     void setPanel(const QString &panel);
@@ -75,6 +81,10 @@ public:
     // Uses the selected distance as the ruler for the current scale.
     Q_INVOKABLE void calibrate(double length);
     Q_INVOKABLE void copyMeasurements() const;
+    Q_INVOKABLE void loadReference(const QUrl &file);
+    // Uses the picture on screen as the reference.
+    Q_INVOKABLE void keepAsReference();
+    Q_INVOKABLE void alignReference();
 
 Q_SIGNALS:
     void panelChanged();
@@ -94,6 +104,8 @@ private:
     Calibration m_calibration;
     Guides m_guides;
     CaptureController m_capture;
+    FocusController m_focusAids;
+    Reference m_reference;
     ShortcutModel m_shortcuts;
     QString m_panel;
 };

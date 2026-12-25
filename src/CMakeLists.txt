@@ -29,6 +29,9 @@ qt_add_qml_module(benchscope_core
         capture/GalleryModel.cpp capture/GalleryModel.h
         capture/MkvWriter.cpp capture/MkvWriter.h
         capture/VideoRecorder.cpp capture/VideoRecorder.h
+        focus/FocusController.cpp focus/FocusController.h
+        focus/FocusStacker.cpp focus/FocusStacker.h
+        focus/ImageAligner.cpp focus/ImageAligner.h
         overlay/Annotations.cpp overlay/Annotations.h
         overlay/Calibration.cpp overlay/Calibration.h
         overlay/Guides.cpp overlay/Guides.h
@@ -38,13 +41,17 @@ qt_add_qml_module(benchscope_core
         render/Adjustments.cpp render/Adjustments.h
         render/ColorPipeline.cpp render/ColorPipeline.h
         render/HistogramItem.cpp render/HistogramItem.h
+        render/Reference.cpp render/Reference.h
         render/VideoItem.cpp render/VideoItem.h
         render/VideoMaterial.cpp render/VideoMaterial.h
         render/ViewTransform.cpp render/ViewTransform.h
     QML_FILES
         qml/CameraPanel.qml
         qml/CapturePanel.qml
+        qml/ComparePanel.qml
         qml/ControlRow.qml
+        qml/FocusMeter.qml
+        qml/FocusPanel.qml
         qml/ImagePanel.qml
         qml/LivePage.qml
         qml/LiveView.qml
@@ -76,7 +83,7 @@ target_include_directories(benchscope_core
         ${CMAKE_CURRENT_BINARY_DIR}
     PRIVATE
         # The generated type registration includes headers by file name.
-        app camera capture overlay render
+        app camera capture focus overlay render
 )
 target_link_libraries(benchscope_core
     PUBLIC
