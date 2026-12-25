@@ -29,7 +29,15 @@ ShortcutModel::ShortcutModel(QObject *parent)
     add(QStringLiteral("mirror"), tr("Mirror horizontally"), Qt::Key_H);
     add(QStringLiteral("flip"), tr("Mirror vertically"), Qt::Key_V);
     add(QStringLiteral("resetImage"), tr("Reset the image adjustments"), Qt::CTRL | Qt::Key_0);
-    add(QStringLiteral("sidePanel"), tr("Show or hide the side panel"), Qt::Key_Tab);
+    add(QStringLiteral("annotate"), tr("Show or hide the drawing tools"), Qt::Key_D);
+    add(QStringLiteral("measure"), tr("Measure a distance"), Qt::Key_M);
+    add(QStringLiteral("undo"), tr("Undo"), Qt::CTRL | Qt::Key_Z);
+    add(QStringLiteral("redo"), tr("Redo"), Qt::CTRL | Qt::SHIFT | Qt::Key_Z);
+    add(QStringLiteral("removeSelected"), tr("Delete the selected drawing"), Qt::Key_Delete);
+    add(QStringLiteral("crosshair"), tr("Show or hide the crosshair"), Qt::Key_C);
+    add(QStringLiteral("grid"), tr("Show or hide the grid"), Qt::Key_G);
+    add(QStringLiteral("scaleBar"), tr("Show or hide the scale bar"), Qt::Key_B);
+    add(QStringLiteral("sidePanel"), tr("Show or hide the side panel"), Qt::Key_F9);
 }
 
 void ShortcutModel::add(const QString &action, const QString &label, const QKeySequence &standard)

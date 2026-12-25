@@ -8,6 +8,9 @@
 #include "camera/ControlListModel.h"
 #include "camera/DeviceListModel.h"
 #include "camera/DeviceMonitor.h"
+#include "overlay/Annotations.h"
+#include "overlay/Calibration.h"
+#include "overlay/Guides.h"
 #include "render/Adjustments.h"
 #include "render/ViewTransform.h"
 
@@ -30,6 +33,9 @@ class Workbench : public QObject {
     Q_PROPERTY(benchscope::ControlListModel *controls READ controls CONSTANT)
     Q_PROPERTY(benchscope::ViewTransform *view READ view CONSTANT)
     Q_PROPERTY(benchscope::Adjustments *adjustments READ adjustments CONSTANT)
+    Q_PROPERTY(benchscope::Annotations *annotations READ annotations CONSTANT)
+    Q_PROPERTY(benchscope::Calibration *calibration READ calibration CONSTANT)
+    Q_PROPERTY(benchscope::Guides *guides READ guides CONSTANT)
     Q_PROPERTY(benchscope::ShortcutModel *shortcuts READ shortcuts CONSTANT)
     // Name of the open side panel, empty when it is closed.
     Q_PROPERTY(QString panel READ panel WRITE setPanel NOTIFY panelChanged)
@@ -54,12 +60,18 @@ public:
     ControlListModel *controls() { return &m_controls; }
     ViewTransform *view() { return &m_view; }
     Adjustments *adjustments() { return &m_adjustments; }
+    Annotations *annotations() { return &m_annotations; }
+    Calibration *calibration() { return &m_calibration; }
+    Guides *guides() { return &m_guides; }
     ShortcutModel *shortcuts() { return &m_shortcuts; }
     QString panel() const { return m_panel; }
     void setPanel(const QString &panel);
 
     // Makes the color under a viewport point neutral.
     Q_INVOKABLE void balanceWhite(QPointF viewPoint);
+    // Uses the selected distance as the ruler for the current scale.
+    Q_INVOKABLE void calibrate(double length);
+    Q_INVOKABLE void copyMeasurements() const;
 
 Q_SIGNALS:
     void panelChanged();
@@ -73,6 +85,9 @@ private:
     ControlListModel m_controls;
     ViewTransform m_view;
     Adjustments m_adjustments;
+    Annotations m_annotations;
+    Calibration m_calibration;
+    Guides m_guides;
     ShortcutModel m_shortcuts;
     QString m_panel;
 };

@@ -13,7 +13,8 @@ Rectangle {
     property bool pickingWhite: false
     readonly property var pages: ({
             "image": imagePage,
-            "camera": cameraPage
+            "camera": cameraPage,
+            "measure": measurePage
         })
 
     signal pickWhiteToggled
@@ -58,6 +59,12 @@ Rectangle {
                 text: qsTr("Camera")
             }
 
+            RailButton {
+                panel: "measure"
+                icon.name: "measure"
+                text: qsTr("Measure")
+            }
+
             Item {
                 Layout.fillHeight: true
             }
@@ -85,5 +92,11 @@ Rectangle {
         id: cameraPage
 
         CameraPanel {}
+    }
+
+    Component {
+        id: measurePage
+
+        MeasurePanel {}
     }
 }

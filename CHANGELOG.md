@@ -6,6 +6,14 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-25
+
+### Added
+- Drawing tools: freehand, arrow, line, rectangle, ellipse, text and numbered markers, with undo and redo
+- Measurements: distance, diameter, angle and area in mm, µm, mil or inch
+- Calibration from any object of known size, with one named scale per zoom position
+- Scale bar, grid and crosshair
+
 ## [0.0.4] - 2026-12-25
 
 ### Added

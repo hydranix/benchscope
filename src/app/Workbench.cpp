@@ -5,6 +5,8 @@
 
 #include "app/Settings.h"
 
+#include <QClipboard>
+#include <QGuiApplication>
 #include <QJSEngine>
 
 namespace benchscope {
@@ -75,6 +77,17 @@ void Workbench::balanceWhite(QPointF viewPoint)
     if (const FramePtr frame = m_camera.frame()) {
         m_adjustments.balanceWhite(*frame, m_view.toImage(viewPoint));
     }
+}
+
+void Workbench::calibrate(double length)
+{
+    m_calibration.calibrate(m_annotations.selectedLength(), length, m_view.imageSize().width());
+}
+
+void Workbench::copyMeasurements() const
+{
+    const Scale scale = m_calibration.scaleFor(m_view.imageSize().width());
+    QGuiApplication::clipboard()->setText(m_annotations.report(scale));
 }
 
 } // namespace benchscope
