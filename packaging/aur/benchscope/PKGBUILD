@@ -4,7 +4,7 @@
 # pkgver and sha256sums are updated at each tagged release.
 
 pkgname=benchscope
-pkgver=0.0.8
+pkgver=0.0.9
 pkgrel=1
 pkgdesc="Low-latency viewer for USB microscopes on the electronics repair bench"
 arch=('x86_64' 'aarch64')

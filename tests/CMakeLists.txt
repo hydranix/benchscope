@@ -9,4 +9,6 @@ foreach(name adjustments annotations capture deviceinfo devicemonitor focus vide
     qt_add_executable(tst_${name} tst_${name}.cpp)
     target_link_libraries(tst_${name} PRIVATE Qt6::Test benchscope_core)
     add_test(NAME ${name} COMMAND tst_${name})
+    # The tests need no display, so they also pass over SSH and in a package build.
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endforeach()
