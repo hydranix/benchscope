@@ -69,6 +69,7 @@ public:
 
 Q_SIGNALS:
     void changed();
+    void orientationChanged();
 
 private:
     double fittedZoom() const;

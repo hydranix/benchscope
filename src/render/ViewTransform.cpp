@@ -24,6 +24,7 @@ void ViewTransform::saveOrientation()
     settings.setValue(QStringLiteral("view/quarterTurns"), m_quarterTurns);
     settings.setValue(QStringLiteral("view/mirrored"), m_mirrored);
     settings.setValue(QStringLiteral("view/flipped"), m_flipped);
+    Q_EMIT orientationChanged();
 }
 
 void ViewTransform::setImageSize(QSize size)

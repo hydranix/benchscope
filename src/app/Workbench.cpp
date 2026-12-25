@@ -22,6 +22,7 @@ Workbench *Workbench::s_instance = nullptr;
 Workbench::Workbench(QObject *parent)
     : QObject(parent)
     , m_camera(&m_monitor)
+    , m_capture(&m_camera, [this] { return captureLook(); })
     , m_panel(Settings().value(kPanelKey, QStringLiteral("image")).toString())
 {
     s_instance = this;
@@ -40,6 +41,13 @@ Workbench::Workbench(QObject *parent)
             m_controls.detach();
         }
     });
+
+    const auto updateLook = [this] { m_capture.updateLook(); };
+    connect(&m_adjustments, &Adjustments::changed, &m_capture, updateLook);
+    connect(&m_view, &ViewTransform::orientationChanged, &m_capture, updateLook);
+    connect(&m_annotations, &Annotations::changed, &m_capture, updateLook);
+    connect(&m_calibration, &Calibration::changed, &m_capture, updateLook);
+    connect(&m_guides, &Guides::changed, &m_capture, updateLook);
 }
 
 Workbench::~Workbench() { s_instance = nullptr; }
@@ -60,6 +68,21 @@ void Workbench::start(const Options &options)
     } else {
         m_camera.startInitial(options.devicePath);
     }
+}
+
+CaptureLook Workbench::captureLook() const
+{
+    CaptureLook look;
+    look.colors = m_adjustments.pipeline();
+    look.quarterTurns = m_view.rotation() / 90;
+    look.mirrored = m_view.isMirrored();
+    look.flipped = m_view.isFlipped();
+    if (m_annotations.isShown()) {
+        look.shapes = m_annotations.shapes();
+    }
+    look.marks = m_guides.marks();
+    look.scale = m_calibration.scaleFor(m_view.imageSize().width());
+    return look;
 }
 
 void Workbench::setPanel(const QString &panel)

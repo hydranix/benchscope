@@ -14,7 +14,8 @@ Rectangle {
     readonly property var pages: ({
             "image": imagePage,
             "camera": cameraPage,
-            "measure": measurePage
+            "measure": measurePage,
+            "capture": capturePage
         })
 
     signal pickWhiteToggled
@@ -65,6 +66,12 @@ Rectangle {
                 text: qsTr("Measure")
             }
 
+            RailButton {
+                panel: "capture"
+                icon.name: "folder-pictures"
+                text: qsTr("Capture")
+            }
+
             Item {
                 Layout.fillHeight: true
             }
@@ -98,5 +105,11 @@ Rectangle {
         id: measurePage
 
         MeasurePanel {}
+    }
+
+    Component {
+        id: capturePage
+
+        CapturePanel {}
     }
 }

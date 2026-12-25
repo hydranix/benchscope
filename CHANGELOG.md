@@ -6,6 +6,14 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-25
+
+### Added
+- Pictures as PNG, JPEG or the untouched camera original, with drawings, scale bar and physical resolution
+- Video recording that stores the camera's own pictures without re-encoding, or the picture as shown
+- Time lapse as video or as single pictures
+- A folder per job, file name templates, gallery with thumbnails, copy to clipboard
+
 ## [0.0.5] - 2026-12-25
 
 ### Added

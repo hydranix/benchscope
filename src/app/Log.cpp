@@ -4,3 +4,4 @@
 #include "app/Log.h"
 
 Q_LOGGING_CATEGORY(lcCamera, "benchscope.camera")
+Q_LOGGING_CATEGORY(lcCapture, "benchscope.capture")

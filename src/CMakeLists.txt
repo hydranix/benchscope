@@ -23,6 +23,12 @@ qt_add_qml_module(benchscope_core
         camera/TestPatternSource.cpp camera/TestPatternSource.h
         camera/V4l2Device.cpp camera/V4l2Device.h
         camera/V4l2Stream.cpp camera/V4l2Stream.h
+        capture/CaptureController.cpp capture/CaptureController.h
+        capture/CaptureLook.cpp capture/CaptureLook.h
+        capture/CaptureNaming.cpp capture/CaptureNaming.h
+        capture/GalleryModel.cpp capture/GalleryModel.h
+        capture/MkvWriter.cpp capture/MkvWriter.h
+        capture/VideoRecorder.cpp capture/VideoRecorder.h
         overlay/Annotations.cpp overlay/Annotations.h
         overlay/Calibration.cpp overlay/Calibration.h
         overlay/Guides.cpp overlay/Guides.h
@@ -37,6 +43,7 @@ qt_add_qml_module(benchscope_core
         render/ViewTransform.cpp render/ViewTransform.h
     QML_FILES
         qml/CameraPanel.qml
+        qml/CapturePanel.qml
         qml/ControlRow.qml
         qml/ImagePanel.qml
         qml/LivePage.qml
@@ -69,7 +76,7 @@ target_include_directories(benchscope_core
         ${CMAKE_CURRENT_BINARY_DIR}
     PRIVATE
         # The generated type registration includes headers by file name.
-        app camera overlay render
+        app camera capture overlay render
 )
 target_link_libraries(benchscope_core
     PUBLIC
