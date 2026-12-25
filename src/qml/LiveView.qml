@@ -135,6 +135,31 @@ Rectangle {
         onDoubleClicked: root.annotations.finish()
     }
 
+    // A short flash confirms a picture.
+    Rectangle {
+        id: flash
+
+        anchors.fill: parent
+        color: "white"
+        opacity: 0
+
+        NumberAnimation on opacity {
+            id: flashAnimation
+
+            running: false
+            from: 0.5
+            to: 0
+            duration: Kirigami.Units.longDuration
+        }
+
+        Connections {
+            target: Workbench.capture
+            function onPictureTaken(): void {
+                flashAnimation.restart();
+            }
+        }
+    }
+
     ToolPalette {
         anchors {
             left: parent.left

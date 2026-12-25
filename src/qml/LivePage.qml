@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQml.Models
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -21,10 +22,26 @@ Kirigami.Page {
 
     signal fullScreenToggled
 
+    function notify(message: string): void {
+        (root.QQC2.ApplicationWindow.window as Kirigami.ApplicationWindow).showPassiveNotification(message);
+    }
+
     // Runs an action of the shortcut list.
     function trigger(action: string): void {
         const view = Workbench.view;
         switch (action) {
+        case "picture":
+            Workbench.capture.takePicture();
+            break;
+        case "copyPicture":
+            Workbench.capture.copyPicture();
+            break;
+        case "record":
+            Workbench.capture.toggleRecording();
+            break;
+        case "timelapse":
+            Workbench.capture.toggleTimelapse();
+            break;
         case "freeze":
             Workbench.camera.frozen = !Workbench.camera.frozen;
             break;
@@ -129,6 +146,22 @@ Kirigami.Page {
             visible: !root.fullScreen
             pickingWhite: root.pickingWhite
             onPickWhiteToggled: root.pickingWhite = !root.pickingWhite
+        }
+    }
+
+    Connections {
+        target: Workbench.capture
+
+        function onSaved(fileName: string): void {
+            root.notify(qsTr("Saved %1").arg(fileName));
+        }
+
+        function onCopied(): void {
+            root.notify(qsTr("Copied the picture"));
+        }
+
+        function onFailed(message: string): void {
+            root.notify(message);
         }
     }
 

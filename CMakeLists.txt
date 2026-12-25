@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(benchscope
-    VERSION 0.0.5
+    VERSION 0.0.6
     DESCRIPTION "Low-latency viewer for USB microscopes on the electronics repair bench"
     HOMEPAGE_URL "https://github.com/hydranix/benchscope"
     LANGUAGES CXX)

@@ -8,6 +8,7 @@
 #include "camera/ControlListModel.h"
 #include "camera/DeviceListModel.h"
 #include "camera/DeviceMonitor.h"
+#include "capture/CaptureController.h"
 #include "overlay/Annotations.h"
 #include "overlay/Calibration.h"
 #include "overlay/Guides.h"
@@ -36,6 +37,7 @@ class Workbench : public QObject {
     Q_PROPERTY(benchscope::Annotations *annotations READ annotations CONSTANT)
     Q_PROPERTY(benchscope::Calibration *calibration READ calibration CONSTANT)
     Q_PROPERTY(benchscope::Guides *guides READ guides CONSTANT)
+    Q_PROPERTY(benchscope::CaptureController *capture READ capture CONSTANT)
     Q_PROPERTY(benchscope::ShortcutModel *shortcuts READ shortcuts CONSTANT)
     // Name of the open side panel, empty when it is closed.
     Q_PROPERTY(QString panel READ panel WRITE setPanel NOTIFY panelChanged)
@@ -63,6 +65,7 @@ public:
     Annotations *annotations() { return &m_annotations; }
     Calibration *calibration() { return &m_calibration; }
     Guides *guides() { return &m_guides; }
+    CaptureController *capture() { return &m_capture; }
     ShortcutModel *shortcuts() { return &m_shortcuts; }
     QString panel() const { return m_panel; }
     void setPanel(const QString &panel);
@@ -77,6 +80,8 @@ Q_SIGNALS:
     void panelChanged();
 
 private:
+    CaptureLook captureLook() const;
+
     static Workbench *s_instance;
 
     DeviceMonitor m_monitor;
@@ -88,6 +93,7 @@ private:
     Annotations m_annotations;
     Calibration m_calibration;
     Guides m_guides;
+    CaptureController m_capture;
     ShortcutModel m_shortcuts;
     QString m_panel;
 };

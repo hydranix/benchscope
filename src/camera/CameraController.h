@@ -81,6 +81,8 @@ public:
 
     // The frame on screen: the newest one, or the held one while frozen.
     const FramePtr &frame() const { return m_frame; }
+    // The newest frame even while the picture is frozen.
+    FramePtr liveFrame() const { return m_source ? m_source->latest() : nullptr; }
     void setTap(FrameSource::Tap tap);
     void setMeasuringSharpness(bool enabled);
 

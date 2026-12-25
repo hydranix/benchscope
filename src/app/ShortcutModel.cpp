@@ -18,6 +18,10 @@ QString settingsKey(const QString &action) { return QStringLiteral("shortcuts/")
 ShortcutModel::ShortcutModel(QObject *parent)
     : QAbstractListModel(parent)
 {
+    add(QStringLiteral("picture"), tr("Take a picture"), Qt::Key_Space);
+    add(QStringLiteral("record"), tr("Start or stop recording"), Qt::Key_R);
+    add(QStringLiteral("copyPicture"), tr("Copy the picture"), Qt::CTRL | Qt::Key_C);
+    add(QStringLiteral("timelapse"), tr("Start or stop the time lapse"), Qt::Key_T);
     add(QStringLiteral("freeze"), tr("Freeze the picture"), Qt::Key_F);
     add(QStringLiteral("fullScreen"), tr("Full screen"), Qt::Key_F11);
     add(QStringLiteral("zoomIn"), tr("Zoom in"), Qt::Key_Plus);

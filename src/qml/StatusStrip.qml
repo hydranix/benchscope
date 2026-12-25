@@ -89,5 +89,24 @@ QQC2.Control {
         Item {
             Layout.fillWidth: true
         }
+
+        QQC2.Label {
+            visible: Workbench.capture.timelapseRunning
+            text: qsTr("Time lapse: %1 pictures").arg(Workbench.capture.timelapseTaken)
+        }
+
+        Rectangle {
+            visible: Workbench.capture.recording
+            implicitWidth: Kirigami.Units.smallSpacing * 2
+            implicitHeight: implicitWidth
+            radius: implicitWidth / 2
+            color: Workbench.capture.paused ? Kirigami.Theme.disabledTextColor : Kirigami.Theme.negativeTextColor
+        }
+
+        QQC2.Label {
+            Layout.rightMargin: Kirigami.Units.smallSpacing
+            visible: Workbench.capture.recording
+            text: Workbench.capture.paused ? qsTr("Paused at %1").arg(Workbench.capture.recordingTime) : qsTr("%1, %2").arg(Workbench.capture.recordingTime).arg(Workbench.capture.recordingSize)
+        }
     }
 }

@@ -157,5 +157,35 @@ QQC2.ToolBar {
             text: qsTr("Full screen")
             onClicked: root.triggered(actionId)
         }
+
+        QQC2.ToolSeparator {}
+
+        ToolBarButton {
+            actionId: "picture"
+            icon.name: "camera-photo"
+            text: qsTr("Take a picture")
+            enabled: root.hasPicture
+            onClicked: root.triggered(actionId)
+        }
+
+        ToolBarButton {
+            readonly property bool active: Workbench.capture.recording
+
+            actionId: "record"
+            display: active ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
+            icon.name: active ? "media-playback-stop" : "media-record"
+            icon.color: active ? Kirigami.Theme.textColor : Kirigami.Theme.negativeTextColor
+            text: active ? Workbench.capture.recordingTime : qsTr("Record a video")
+            enabled: active || Workbench.camera.state === CameraController.Streaming
+            QQC2.ToolTip.text: active ? qsTr("Stop recording (%1)").arg(keyText) : qsTr("Record a video (%1)").arg(keyText)
+            onClicked: root.triggered(actionId)
+        }
+
+        ToolBarButton {
+            visible: Workbench.capture.recording
+            icon.name: Workbench.capture.paused ? "media-playback-start" : "media-playback-pause"
+            text: Workbench.capture.paused ? qsTr("Continue recording") : qsTr("Pause recording")
+            onClicked: Workbench.capture.paused = !Workbench.capture.paused
+        }
     }
 }
