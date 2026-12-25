@@ -4,6 +4,7 @@
 #pragma once
 
 #include "camera/CameraController.h"
+#include "render/Adjustments.h"
 #include "render/ViewTransform.h"
 
 #include <QPointer>
@@ -20,6 +21,8 @@ class VideoItem : public QQuickItem {
     Q_PROPERTY(benchscope::CameraController *camera READ camera WRITE setCamera NOTIFY cameraChanged
             REQUIRED)
     Q_PROPERTY(benchscope::ViewTransform *view READ view WRITE setView NOTIFY viewChanged REQUIRED)
+    Q_PROPERTY(benchscope::Adjustments *adjustments READ adjustments WRITE setAdjustments NOTIFY
+            adjustmentsChanged REQUIRED)
 
 public:
     explicit VideoItem(QQuickItem *parent = nullptr);
@@ -28,10 +31,13 @@ public:
     void setCamera(CameraController *camera);
     ViewTransform *view() const { return m_view; }
     void setView(ViewTransform *view);
+    Adjustments *adjustments() const { return m_adjustments; }
+    void setAdjustments(Adjustments *adjustments);
 
 Q_SIGNALS:
     void cameraChanged();
     void viewChanged();
+    void adjustmentsChanged();
 
 protected:
     QSGNode *updatePaintNode(QSGNode *node, UpdatePaintNodeData *data) override;
@@ -44,6 +50,7 @@ private:
 
     QPointer<CameraController> m_camera;
     QPointer<ViewTransform> m_view;
+    QPointer<Adjustments> m_adjustments;
     // Capture time of the frame in the current scene graph pass, 0 when already reported.
     std::atomic<qint64> m_renderedTimestamp = 0;
     qint64 m_lastTimestamp = 0;

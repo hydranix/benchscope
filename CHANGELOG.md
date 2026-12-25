@@ -6,17 +6,26 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Fixed
-- Devices are listed in natural order (video2 before video10) regardless of the system locale.
+## [0.0.4] - 2026-12-25
+
+### Added
+- Camera panel with every setting the driver offers, saved per device and restored on connect
+- Image panel: brightness, contrast, gamma, saturation, hue, warmth, tint, sharpening, false color and negative
+- Pick a white point in the picture, compare with the original, save own presets
+- Live red, green and blue histogram
 
 ## [0.0.3] - 2026-12-25
 
+### Added
 - Low-latency live view: memory-mapped V4L2 capture that always shows the newest frame, drawn on the GPU
 - MJPEG, YUYV, UYVY, NV12, I420 and greyscale cameras
 - Camera and picture mode selection, remembered per device, with automatic reconnect
 - Zoom, pan, rotate, mirror, freeze frame and full screen
 - Status bar with frame rate and capture-to-screen latency
 - `--device`, `--test-pattern` and `--fullscreen` command-line options
+
+### Fixed
+- Devices are listed in natural order (video2 before video10) regardless of the system locale.
 
 ## [0.0.2] - 2026-12-19
 
