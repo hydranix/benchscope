@@ -6,6 +6,11 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.9] - 2026-12-25
+
+### Fixed
+- The tests pass without a display, so packages also build over SSH and in clean build environments
+
 ## [0.0.8] - 2026-12-25
 
 ### Added
