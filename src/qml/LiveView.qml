@@ -11,9 +11,21 @@ Rectangle {
     readonly property ViewTransform view: Workbench.view
     readonly property bool streaming: root.camera.state === CameraController.Streaming
 
+    property bool annotating: false
     property bool pickingWhite: false
+    readonly property bool drawing: root.annotations.tool !== Annotations.NoTool && !root.pickingWhite
+    readonly property Annotations annotations: Workbench.annotations
 
     signal whitePicked(point position)
+
+    // Closes the text entry. Returns false when it was not open.
+    function cancelText(): bool {
+        const wasOpen = textEntry.visible;
+        if (wasOpen) {
+            root.forceActiveFocus();
+        }
+        return wasOpen;
+    }
 
     // Neutral and dark in every color scheme, so colors on the board are judged fairly.
     color: "#121314"
@@ -38,7 +50,18 @@ Rectangle {
         }
     }
 
+    OverlayItem {
+        id: overlay
+
+        anchors.fill: parent
+        view: root.view
+        annotations: root.annotations
+        calibration: Workbench.calibration
+        guides: Workbench.guides
+    }
+
     HoverHandler {
+        enabled: !root.drawing
         cursorShape: {
             if (root.pickingWhite) {
                 return Qt.CrossCursor;
@@ -59,7 +82,7 @@ Rectangle {
         id: panHandler
 
         target: null
-        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+        acceptedButtons: root.drawing ? Qt.MiddleButton : Qt.LeftButton | Qt.MiddleButton
         xAxis.onActiveValueChanged: delta => root.view.panBy(delta, 0)
         yAxis.onActiveValueChanged: delta => root.view.panBy(0, delta)
     }
@@ -78,12 +101,77 @@ Rectangle {
     }
 
     TapHandler {
-        enabled: !root.pickingWhite
+        enabled: !root.pickingWhite && !root.drawing
         onDoubleTapped: {
             if (root.view.fitted) {
                 root.view.showActualSize();
             } else {
                 root.view.fit();
+            }
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.drawing
+        visible: enabled
+        hoverEnabled: true
+        preventStealing: true
+        cursorShape: root.annotations.tool === Annotations.SelectTool ? Qt.ArrowCursor : Qt.CrossCursor
+        onPressed: mouse => {
+            // Leaves any text field, so the keys work as shortcuts again.
+            root.forceActiveFocus();
+            overlay.press(Qt.point(mouse.x, mouse.y));
+        }
+        onPositionChanged: mouse => {
+            const position = Qt.point(mouse.x, mouse.y);
+            if (pressed) {
+                overlay.drag(position, (mouse.modifiers & Qt.ShiftModifier) !== 0);
+            } else {
+                overlay.hover(position);
+            }
+        }
+        onReleased: overlay.release()
+        onDoubleClicked: root.annotations.finish()
+    }
+
+    ToolPalette {
+        anchors {
+            left: parent.left
+            verticalCenter: parent.verticalCenter
+            leftMargin: Kirigami.Units.largeSpacing
+        }
+        visible: root.annotating
+    }
+
+    Connections {
+        target: root.annotations
+        function onTextRequested(point: point): void {
+            textEntry.imagePoint = point;
+            const position = root.view.toView(point);
+            textEntry.x = Math.min(position.x, root.width - textEntry.width);
+            textEntry.y = Math.min(position.y, root.height - textEntry.height);
+            textEntry.clear();
+            textEntry.visible = true;
+            textEntry.forceActiveFocus();
+        }
+    }
+
+    QQC2.TextField {
+        id: textEntry
+
+        property point imagePoint
+
+        width: Kirigami.Units.gridUnit * 14
+        visible: false
+        placeholderText: qsTr("Text")
+        onAccepted: {
+            root.annotations.addText(textEntry.imagePoint, textEntry.text);
+            root.forceActiveFocus();
+        }
+        onActiveFocusChanged: {
+            if (!activeFocus) {
+                visible = false;
             }
         }
     }

@@ -22,6 +22,9 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.0.5" date="2026-12-25">
+      <description><p>Drawing tools, calibrated measurements, scale bar, grid and crosshair.</p></description>
+    </release>
     <release version="0.0.4" date="2026-12-25">
       <description><p>Camera controls, software image adjustments with presets, and a live histogram.</p></description>
     </release>

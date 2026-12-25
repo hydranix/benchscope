@@ -149,23 +149,11 @@ PanelPage {
         onClicked: root.adjustments.reset()
     }
 
-    Kirigami.PromptDialog {
+    NameDialog {
         id: presetDialog
 
         parent: root.QQC2.Overlay.overlay
         title: qsTr("Save Preset")
-        standardButtons: Kirigami.Dialog.Save | Kirigami.Dialog.Cancel
-        onOpened: {
-            presetName.clear();
-            presetName.forceActiveFocus();
-        }
-        onAccepted: root.adjustments.savePreset(presetName.text)
-
-        QQC2.TextField {
-            id: presetName
-
-            placeholderText: qsTr("Name")
-            onAccepted: presetDialog.accept()
-        }
+        onNamed: name => root.adjustments.savePreset(name)
     }
 }

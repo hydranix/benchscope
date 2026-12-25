@@ -14,6 +14,10 @@ Kirigami.Page {
     // The next click on the picture picks a neutral spot.
     property bool pickingWhite: false
     property string lastPanel: "image"
+    // Shows the drawing tools.
+    property bool annotating: false
+
+    onAnnotatingChanged: Workbench.annotations.tool = root.annotating ? Annotations.SelectTool : Annotations.NoTool
 
     signal fullScreenToggled
 
@@ -54,6 +58,31 @@ Kirigami.Page {
         case "resetImage":
             Workbench.adjustments.reset();
             break;
+        case "annotate":
+            root.annotating = !root.annotating;
+            break;
+        case "measure":
+            root.annotating = true;
+            Workbench.annotations.tool = Annotations.DistanceTool;
+            break;
+        case "undo":
+            Workbench.annotations.undo();
+            break;
+        case "redo":
+            Workbench.annotations.redo();
+            break;
+        case "removeSelected":
+            Workbench.annotations.removeSelected();
+            break;
+        case "crosshair":
+            Workbench.guides.crosshair = !Workbench.guides.crosshair;
+            break;
+        case "grid":
+            Workbench.guides.grid = !Workbench.guides.grid;
+            break;
+        case "scaleBar":
+            Workbench.guides.scaleBar = !Workbench.guides.scaleBar;
+            break;
         case "sidePanel":
             if (Workbench.panel.length > 0) {
                 root.lastPanel = Workbench.panel;
@@ -70,7 +99,7 @@ Kirigami.Page {
 
     header: MainToolBar {
         visible: !root.fullScreen
-        fullScreen: root.fullScreen
+        annotating: root.annotating
         onTriggered: action => root.trigger(action)
     }
 
@@ -83,8 +112,11 @@ Kirigami.Page {
         spacing: 0
 
         LiveView {
+            id: liveView
+
             Layout.fillWidth: true
             Layout.fillHeight: true
+            annotating: root.annotating
             pickingWhite: root.pickingWhite
             onWhitePicked: point => {
                 Workbench.balanceWhite(point);
@@ -113,14 +145,25 @@ Kirigami.Page {
     }
 
     Shortcut {
-        enabled: root.fullScreen || root.pickingWhite
         sequence: "Escape"
+        enabled: root.isCurrentPage
         onActivated: {
             if (root.pickingWhite) {
                 root.pickingWhite = false;
-            } else {
+            } else if (liveView.cancelText() || Workbench.annotations.cancel()) {
+                return;
+            } else if (root.annotating) {
+                root.annotating = false;
+            } else if (root.fullScreen) {
                 root.fullScreenToggled();
             }
         }
+    }
+
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        // Only while drawing: text fields need the key as well.
+        enabled: Workbench.annotations.drafting
+        onActivated: Workbench.annotations.finish()
     }
 }

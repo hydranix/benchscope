@@ -23,6 +23,12 @@ qt_add_qml_module(benchscope_core
         camera/TestPatternSource.cpp camera/TestPatternSource.h
         camera/V4l2Device.cpp camera/V4l2Device.h
         camera/V4l2Stream.cpp camera/V4l2Stream.h
+        overlay/Annotations.cpp overlay/Annotations.h
+        overlay/Calibration.cpp overlay/Calibration.h
+        overlay/Guides.cpp overlay/Guides.h
+        overlay/OverlayItem.cpp overlay/OverlayItem.h
+        overlay/Scale.cpp overlay/Scale.h
+        overlay/Shape.cpp overlay/Shape.h
         render/Adjustments.cpp render/Adjustments.h
         render/ColorPipeline.cpp render/ColorPipeline.h
         render/HistogramItem.cpp render/HistogramItem.h
@@ -37,12 +43,15 @@ qt_add_qml_module(benchscope_core
         qml/LiveView.qml
         qml/Main.qml
         qml/MainToolBar.qml
+        qml/MeasurePanel.qml
+        qml/NameDialog.qml
         qml/PanelPage.qml
         qml/RailButton.qml
         qml/SidePanel.qml
         qml/SliderRow.qml
         qml/StatusStrip.qml
         qml/ToolBarButton.qml
+        qml/ToolPalette.qml
 )
 
 qt_add_shaders(benchscope_core "benchscope_shaders"
@@ -60,7 +69,7 @@ target_include_directories(benchscope_core
         ${CMAKE_CURRENT_BINARY_DIR}
     PRIVATE
         # The generated type registration includes headers by file name.
-        app camera render
+        app camera overlay render
 )
 target_link_libraries(benchscope_core
     PUBLIC

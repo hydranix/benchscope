@@ -11,7 +11,7 @@ import org.kde.kirigami as Kirigami
 QQC2.ToolBar {
     id: root
 
-    required property bool fullScreen
+    required property bool annotating
     readonly property bool hasPicture: Workbench.camera.frameSize.width > 0
 
     signal triggered(string action)
@@ -73,6 +73,18 @@ QQC2.ToolBar {
         Item {
             Layout.fillWidth: true
         }
+
+        ToolBarButton {
+            actionId: "annotate"
+            icon.name: "draw-freehand"
+            text: qsTr("Draw and measure")
+            checkable: true
+            checked: root.annotating
+            enabled: root.hasPicture
+            onClicked: root.triggered(actionId)
+        }
+
+        QQC2.ToolSeparator {}
 
         ToolBarButton {
             actionId: "zoomOut"
