@@ -3,20 +3,41 @@
 
 #include "app/Workbench.h"
 
+#include "app/Settings.h"
+
 #include <QJSEngine>
 
 namespace benchscope {
+
+namespace {
+
+const QString kPanelKey = QStringLiteral("window/panel");
+
+} // namespace
 
 Workbench *Workbench::s_instance = nullptr;
 
 Workbench::Workbench(QObject *parent)
     : QObject(parent)
     , m_camera(&m_monitor)
+    , m_panel(Settings().value(kPanelKey, QStringLiteral("image")).toString())
 {
     s_instance = this;
     m_devices.attach(&m_monitor);
     connect(&m_camera, &CameraController::frameSizeChanged, &m_view,
         [this] { m_view.setImageSize(m_camera.frameSize()); });
+    connect(&m_camera, &CameraController::deviceChanged, &m_controls, [this] {
+        if (m_camera.devicePath().isEmpty()) {
+            m_controls.detach();
+        } else {
+            m_controls.attach(m_camera.devicePath(), m_camera.deviceIdentity());
+        }
+    });
+    connect(&m_camera, &CameraController::stateChanged, &m_controls, [this] {
+        if (m_camera.state() == CameraController::State::Disconnected) {
+            m_controls.detach();
+        }
+    });
 }
 
 Workbench::~Workbench() { s_instance = nullptr; }
@@ -36,6 +57,23 @@ void Workbench::start(const Options &options)
         m_camera.selectTestPattern();
     } else {
         m_camera.startInitial(options.devicePath);
+    }
+}
+
+void Workbench::setPanel(const QString &panel)
+{
+    if (m_panel == panel) {
+        return;
+    }
+    m_panel = panel;
+    Settings().setValue(kPanelKey, panel);
+    Q_EMIT panelChanged();
+}
+
+void Workbench::balanceWhite(QPointF viewPoint)
+{
+    if (const FramePtr frame = m_camera.frame()) {
+        m_adjustments.balanceWhite(*frame, m_view.toImage(viewPoint));
     }
 }
 

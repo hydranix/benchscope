@@ -5,8 +5,10 @@
 
 #include "app/ShortcutModel.h"
 #include "camera/CameraController.h"
+#include "camera/ControlListModel.h"
 #include "camera/DeviceListModel.h"
 #include "camera/DeviceMonitor.h"
+#include "render/Adjustments.h"
 #include "render/ViewTransform.h"
 
 #include <QObject>
@@ -25,8 +27,12 @@ class Workbench : public QObject {
     QML_SINGLETON
     Q_PROPERTY(benchscope::DeviceListModel *devices READ devices CONSTANT)
     Q_PROPERTY(benchscope::CameraController *camera READ camera CONSTANT)
+    Q_PROPERTY(benchscope::ControlListModel *controls READ controls CONSTANT)
     Q_PROPERTY(benchscope::ViewTransform *view READ view CONSTANT)
+    Q_PROPERTY(benchscope::Adjustments *adjustments READ adjustments CONSTANT)
     Q_PROPERTY(benchscope::ShortcutModel *shortcuts READ shortcuts CONSTANT)
+    // Name of the open side panel, empty when it is closed.
+    Q_PROPERTY(QString panel READ panel WRITE setPanel NOTIFY panelChanged)
 
 public:
     struct Options {
@@ -45,8 +51,18 @@ public:
 
     DeviceListModel *devices() { return &m_devices; }
     CameraController *camera() { return &m_camera; }
+    ControlListModel *controls() { return &m_controls; }
     ViewTransform *view() { return &m_view; }
+    Adjustments *adjustments() { return &m_adjustments; }
     ShortcutModel *shortcuts() { return &m_shortcuts; }
+    QString panel() const { return m_panel; }
+    void setPanel(const QString &panel);
+
+    // Makes the color under a viewport point neutral.
+    Q_INVOKABLE void balanceWhite(QPointF viewPoint);
+
+Q_SIGNALS:
+    void panelChanged();
 
 private:
     static Workbench *s_instance;
@@ -54,8 +70,11 @@ private:
     DeviceMonitor m_monitor;
     DeviceListModel m_devices;
     CameraController m_camera;
+    ControlListModel m_controls;
     ViewTransform m_view;
+    Adjustments m_adjustments;
     ShortcutModel m_shortcuts;
+    QString m_panel;
 };
 
 } // namespace benchscope

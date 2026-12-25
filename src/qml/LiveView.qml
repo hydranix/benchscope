@@ -11,6 +11,10 @@ Rectangle {
     readonly property ViewTransform view: Workbench.view
     readonly property bool streaming: root.camera.state === CameraController.Streaming
 
+    property bool pickingWhite: false
+
+    signal whitePicked(point position)
+
     // Neutral and dark in every color scheme, so colors on the board are judged fairly.
     color: "#121314"
     clip: true
@@ -24,6 +28,7 @@ Rectangle {
         anchors.fill: parent
         camera: root.camera
         view: root.view
+        adjustments: Workbench.adjustments
         opacity: root.streaming || root.camera.frozen ? 1 : 0.25
 
         Behavior on opacity {
@@ -35,6 +40,9 @@ Rectangle {
 
     HoverHandler {
         cursorShape: {
+            if (root.pickingWhite) {
+                return Qt.CrossCursor;
+            }
             if (!root.view.pannable) {
                 return Qt.ArrowCursor;
             }
@@ -64,6 +72,13 @@ Rectangle {
     }
 
     TapHandler {
+        enabled: root.pickingWhite
+        gesturePolicy: TapHandler.ReleaseWithinBounds
+        onTapped: eventPoint => root.whitePicked(eventPoint.position)
+    }
+
+    TapHandler {
+        enabled: !root.pickingWhite
         onDoubleTapped: {
             if (root.view.fitted) {
                 root.view.showActualSize();
@@ -129,11 +144,16 @@ Rectangle {
             horizontalCenter: parent.horizontalCenter
             topMargin: Kirigami.Units.largeSpacing
         }
-        visible: root.camera.frozen
+        visible: text.length > 0
         padding: Kirigami.Units.smallSpacing
         leftPadding: Kirigami.Units.largeSpacing
         rightPadding: Kirigami.Units.largeSpacing
-        text: qsTr("Frozen")
+        text: {
+            if (root.pickingWhite) {
+                return qsTr("Click something that should be white or grey");
+            }
+            return root.camera.frozen ? qsTr("Frozen") : "";
+        }
         background: Rectangle {
             color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.8)
             radius: height / 2

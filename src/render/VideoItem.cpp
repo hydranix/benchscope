@@ -86,6 +86,22 @@ void VideoItem::setView(ViewTransform *view)
     update();
 }
 
+void VideoItem::setAdjustments(Adjustments *adjustments)
+{
+    if (m_adjustments == adjustments) {
+        return;
+    }
+    if (m_adjustments) {
+        m_adjustments->disconnect(this);
+    }
+    m_adjustments = adjustments;
+    if (adjustments != nullptr) {
+        connect(adjustments, &Adjustments::changed, this, &QQuickItem::update);
+    }
+    Q_EMIT adjustmentsChanged();
+    update();
+}
+
 void VideoItem::geometryChange(const QRectF &newGeometry, const QRectF &oldGeometry)
 {
     QQuickItem::geometryChange(newGeometry, oldGeometry);
@@ -136,6 +152,11 @@ QSGNode *VideoItem::updatePaintNode(QSGNode *node, UpdatePaintNodeData * /*data*
     }
     VideoMaterial &material = video->videoMaterial();
     material.setFrame(frame);
+    VideoMaterial::Look look;
+    if (m_adjustments) {
+        look.colors = m_adjustments->pipeline();
+    }
+    material.setLook(look);
     // Show real pixels instead of a blur once they are large enough to see.
     material.setSmooth(m_view->zoom() < 6.0);
     video->place(frame->size(), m_view->imageToView());

@@ -12,6 +12,7 @@ qt_add_qml_module(benchscope_core
         app/Workbench.cpp app/Workbench.h
         camera/CameraController.cpp camera/CameraController.h
         camera/CaptureMode.cpp camera/CaptureMode.h
+        camera/ControlListModel.cpp camera/ControlListModel.h
         camera/Decoder.cpp camera/Decoder.h
         camera/DeviceInfo.cpp camera/DeviceInfo.h
         camera/DeviceListing.cpp camera/DeviceListing.h
@@ -22,15 +23,24 @@ qt_add_qml_module(benchscope_core
         camera/TestPatternSource.cpp camera/TestPatternSource.h
         camera/V4l2Device.cpp camera/V4l2Device.h
         camera/V4l2Stream.cpp camera/V4l2Stream.h
+        render/Adjustments.cpp render/Adjustments.h
         render/ColorPipeline.cpp render/ColorPipeline.h
+        render/HistogramItem.cpp render/HistogramItem.h
         render/VideoItem.cpp render/VideoItem.h
         render/VideoMaterial.cpp render/VideoMaterial.h
         render/ViewTransform.cpp render/ViewTransform.h
     QML_FILES
+        qml/CameraPanel.qml
+        qml/ControlRow.qml
+        qml/ImagePanel.qml
         qml/LivePage.qml
         qml/LiveView.qml
         qml/Main.qml
         qml/MainToolBar.qml
+        qml/PanelPage.qml
+        qml/RailButton.qml
+        qml/SidePanel.qml
+        qml/SliderRow.qml
         qml/StatusStrip.qml
         qml/ToolBarButton.qml
 )

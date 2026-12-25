@@ -28,6 +28,8 @@ ShortcutModel::ShortcutModel(QObject *parent)
     add(QStringLiteral("rotateLeft"), tr("Rotate left"), Qt::Key_BracketLeft);
     add(QStringLiteral("mirror"), tr("Mirror horizontally"), Qt::Key_H);
     add(QStringLiteral("flip"), tr("Mirror vertically"), Qt::Key_V);
+    add(QStringLiteral("resetImage"), tr("Reset the image adjustments"), Qt::CTRL | Qt::Key_0);
+    add(QStringLiteral("sidePanel"), tr("Show or hide the side panel"), Qt::Key_Tab);
 }
 
 void ShortcutModel::add(const QString &action, const QString &label, const QKeySequence &standard)
