@@ -1,0 +1,54 @@
+.TH BENCHSCOPE 1 "December 2026" "BenchScope" "User Commands"
+.SH NAME
+benchscope \- low-latency viewer for USB microscopes
+.SH SYNOPSIS
+.B benchscope
+[\fB\-\-device\fR \fIpath\fR | \fB\-\-test\-pattern\fR] [\fB\-\-fullscreen\fR]
+.br
+.B benchscope \-\-list\-devices
+.br
+.B benchscope \-\-trigger
+.I action
+.SH DESCRIPTION
+BenchScope shows the picture of a USB (UVC) microscope with as little delay as the hardware
+allows. It takes pictures and videos, draws and measures on the live view, and adjusts the image
+through the camera's own settings and in software.
+.PP
+Without options it opens the camera used last, or the first one that is not built into the
+computer. Cameras can be plugged in at any time.
+.SH OPTIONS
+.TP
+.BR \-d ", " \-\-device " " \fIpath\fR
+Open the camera at \fIpath\fR, for example /dev/video2.
+.TP
+.BR \-f ", " \-\-fullscreen
+Start in full screen.
+.TP
+.B \-\-test\-pattern
+Show a generated picture instead of a camera.
+.TP
+.B \-\-list\-devices
+Print the connected capture devices with their formats, sizes and frame rates, and exit.
+.TP
+.BR \-\-trigger " " \fIaction\fR
+Run an action in the BenchScope that is already open. Bind this command to a desktop-wide
+shortcut to use a foot pedal while another window has the focus. Useful actions are
+\fBpicture\fR, \fBrecord\fR, \fBfreeze\fR, \fBtimelapse\fR, \fBcopyPicture\fR and
+\fBaddToStack\fR.
+.TP
+.BR \-h ", " \-\-help
+Show the options.
+.TP
+.BR \-v ", " \-\-version
+Show the version.
+.SH EXIT STATUS
+0 on success, 1 when a device or a running BenchScope was not found.
+.SH FILES
+.TP
+.I ~/.config/benchscope/benchscope.ini
+Settings, presets, scales and the settings of every camera.
+.TP
+.I ~/Pictures/BenchScope
+Standard folder for pictures and videos.
+.SH BUGS
+https://github.com/hydranix/benchscope/issues

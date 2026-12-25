@@ -20,8 +20,25 @@
   <developer id="io.github.hydranix">
     <name>Hydranix</name>
   </developer>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Drawing and measuring on the live view</caption>
+      <image>https://raw.githubusercontent.com/hydranix/benchscope/main/docs/screenshots/measure.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Image adjustments with a live histogram</caption>
+      <image>https://raw.githubusercontent.com/hydranix/benchscope/main/docs/screenshots/adjust.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Highlighted sharp edges and the focus meter</caption>
+      <image>https://raw.githubusercontent.com/hydranix/benchscope/main/docs/screenshots/focus.png</image>
+    </screenshot>
+  </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.0.8" date="2026-12-25">
+      <description><p>Settings, configurable keys and foot pedals, automatic contrast and readable camera names.</p></description>
+    </release>
     <release version="0.0.7" date="2026-12-25">
       <description><p>Focus peaking, focus meter, focus stacking and comparison with a reference picture.</p></description>
     </release>

@@ -62,6 +62,8 @@ struct DeviceInfo {
 
     bool isCaptureDevice() const;
     bool hasFormats() const { return !formats.isEmpty(); }
+    // The card name without the parts that do not help to tell cameras apart.
+    QString displayName() const;
     QString vidPid() const;
     // Recognizes the same camera after it was replugged or got another device node.
     QString identity() const;

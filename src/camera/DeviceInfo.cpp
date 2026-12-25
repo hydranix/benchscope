@@ -24,6 +24,26 @@ bool DeviceInfo::isCaptureDevice() const
         && (capabilities & memoryToMemory) == 0 && (capabilities & V4L2_CAP_STREAMING) != 0;
 }
 
+QString DeviceInfo::displayName() const
+{
+    // UVC devices report "product: function", often with a meaningless product.
+    const qsizetype separator = cardName.lastIndexOf(QLatin1String(": "));
+    QString name = separator < 0 ? cardName : cardName.sliced(separator + 2);
+    if (name.trimmed().isEmpty()) {
+        return cardName;
+    }
+    // The kernel cuts the name after 31 bytes, in the middle of the word that matters here.
+    constexpr qsizetype kernelLimit = 31;
+    const QString word = QStringLiteral("Microscope");
+    const qsizetype start = name.lastIndexOf(QLatin1Char(' ')) + 1;
+    const QString last = name.sliced(start);
+    if (cardName.toUtf8().size() == kernelLimit && last.size() >= 4
+        && word.startsWith(last, Qt::CaseInsensitive)) {
+        name = name.first(start) + word;
+    }
+    return name;
+}
+
 QString DeviceInfo::vidPid() const
 {
     if (vendorId.isEmpty() || productId.isEmpty()) {

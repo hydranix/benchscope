@@ -89,6 +89,29 @@ private Q_SLOTS:
         QVERIFY(adjustments.isNeutral());
     }
 
+    void automaticContrastUsesTheFullRange()
+    {
+        // A washed out picture between 32 and 140, like cheap scopes deliver.
+        QImage image(256, 64, QImage::Format_RGB32);
+        for (int y = 0; y < image.height(); ++y) {
+            for (int x = 0; x < image.width(); ++x) {
+                const int level = 32 + x * 108 / 255;
+                image.setPixel(x, y, qRgb(level, level, level));
+            }
+        }
+        Frame frame;
+        assignImage(frame, image);
+        Adjustments adjustments;
+        adjustments.spreadLevels(frame);
+        const QImage result = renderFrame(frame, adjustments.pipeline());
+        QVERIFY(qGreen(result.pixel(2, 30)) < 16);
+        QVERIFY(qGreen(result.pixel(253, 30)) > 239);
+
+        adjustments.reset();
+        adjustments.spreadLevels(solid(QColor(32, 32, 32)));
+        QVERIFY(adjustments.isNeutral());
+    }
+
     void presetsSurviveRestart()
     {
         {

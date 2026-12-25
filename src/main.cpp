@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Hydranix
 
+#include "app/RemoteControl.h"
 #include "app/Workbench.h"
 #include "camera/DeviceListing.h"
 #include "camera/DeviceMonitor.h"
@@ -41,16 +42,23 @@ void processArguments(QCommandLineParser &parser, const QCoreApplication &app)
             "BenchScope", "Show a generated picture instead of a camera.") });
     parser.addOption({ { QStringLiteral("f"), QStringLiteral("fullscreen") },
         QCoreApplication::translate("BenchScope", "Start in full screen.") });
+    parser.addOption({ QStringLiteral("trigger"),
+        QCoreApplication::translate("BenchScope",
+            "Run <action> in the BenchScope that is already open: picture, record, freeze, "
+            "timelapse, addToStack, …"),
+        QCoreApplication::translate("BenchScope", "action") });
     parser.process(app);
 }
 
 bool requestsConsoleOnly(int argc, char *argv[])
 {
     constexpr const char *consoleOptions[]
-        = { "--list-devices", "--help", "-h", "--help-all", "--version", "-v" };
+        = { "--list-devices", "--help", "-h", "--help-all", "--version", "-v", "--trigger" };
     for (int i = 1; i < argc; ++i) {
         for (const char *option : consoleOptions) {
-            if (std::strcmp(argv[i], option) == 0) {
+            const size_t length = std::strlen(option);
+            if (std::strncmp(argv[i], option, length) == 0
+                && (argv[i][length] == '\0' || argv[i][length] == '=')) {
                 return true;
             }
         }
@@ -64,6 +72,16 @@ int runConsole(int argc, char *argv[])
     setupApplication();
     QCommandLineParser parser;
     processArguments(parser, app);
+    if (parser.isSet(QStringLiteral("trigger"))) {
+        if (benchscope::RemoteControl::send(parser.value(QStringLiteral("trigger")))) {
+            return EXIT_SUCCESS;
+        }
+        std::fputs(
+            qPrintable(QCoreApplication::translate("BenchScope", "BenchScope is not running.")
+                + QLatin1Char('\n')),
+            stderr);
+        return EXIT_FAILURE;
+    }
     if (!parser.isSet(QStringLiteral("list-devices"))) {
         parser.showHelp(EXIT_FAILURE);
     }

@@ -125,6 +125,14 @@ PanelPage {
 
     QQC2.Button {
         Layout.fillWidth: true
+        icon.name: "contrast"
+        text: qsTr("Automatic Contrast")
+        enabled: Workbench.camera.frameSize.width > 0
+        onClicked: Workbench.spreadLevels()
+    }
+
+    QQC2.Button {
+        Layout.fillWidth: true
         icon.name: "color-picker"
         text: qsTr("Pick White Point")
         checkable: true

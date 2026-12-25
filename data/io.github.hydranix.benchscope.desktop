@@ -3,10 +3,26 @@ Type=Application
 Name=BenchScope
 GenericName=Microscope Viewer
 Comment=View, capture and annotate a USB microscope feed
-Exec=benchscope %U
+Exec=benchscope
 Icon=io.github.hydranix.benchscope
 Terminal=false
 Categories=Qt;KDE;Graphics;Viewer;
 Keywords=microscope;camera;webcam;uvc;v4l2;pcb;solder;repair;inspection;
 StartupNotify=true
 StartupWMClass=benchscope
+Actions=picture;record;freeze;
+
+[Desktop Action picture]
+Name=Take a Picture
+Icon=camera-photo
+Exec=benchscope --trigger picture
+
+[Desktop Action record]
+Name=Start or Stop Recording
+Icon=media-record
+Exec=benchscope --trigger record
+
+[Desktop Action freeze]
+Name=Freeze the Picture
+Icon=media-playback-pause
+Exec=benchscope --trigger freeze

@@ -39,7 +39,7 @@ QVariant DeviceListModel::data(const QModelIndex &index, int role) const
     switch (role) {
     case Qt::DisplayRole:
     case NameRole:
-        return device.cardName;
+        return device.displayName();
     case PathRole:
         return device.path;
     case VidPidRole:

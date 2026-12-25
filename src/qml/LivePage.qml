@@ -22,8 +22,18 @@ Kirigami.Page {
 
     signal fullScreenToggled
 
+    readonly property Kirigami.ApplicationWindow window: root.QQC2.ApplicationWindow.window as Kirigami.ApplicationWindow
+
+    function openPage(component: Component, title: string): void {
+        root.window.pageStack.pushDialogLayer(component, {}, {
+            "title": title,
+            "width": Kirigami.Units.gridUnit * 34,
+            "height": Kirigami.Units.gridUnit * 36
+        });
+    }
+
     function notify(message: string): void {
-        (root.QQC2.ApplicationWindow.window as Kirigami.ApplicationWindow).showPassiveNotification(message);
+        root.window.showPassiveNotification(message);
     }
 
     // Runs an action of the shortcut list.
@@ -127,6 +137,20 @@ Kirigami.Page {
         visible: !root.fullScreen
         annotating: root.annotating
         onTriggered: action => root.trigger(action)
+        onSettingsRequested: root.openPage(settingsPage, qsTr("Settings"))
+        onAboutRequested: root.openPage(aboutPage, qsTr("About BenchScope"))
+    }
+
+    Component {
+        id: settingsPage
+
+        SettingsPage {}
+    }
+
+    Component {
+        id: aboutPage
+
+        AboutPage {}
     }
 
     footer: StatusStrip {
@@ -155,6 +179,13 @@ Kirigami.Page {
             visible: !root.fullScreen
             pickingWhite: root.pickingWhite
             onPickWhiteToggled: root.pickingWhite = !root.pickingWhite
+        }
+    }
+
+    Connections {
+        target: Workbench
+        function onActionRequested(action: string): void {
+            root.trigger(action);
         }
     }
 

@@ -14,8 +14,8 @@ Kirigami.ApplicationWindow {
     }
 
     title: "BenchScope"
-    width: Kirigami.Units.gridUnit * 72
-    height: Kirigami.Units.gridUnit * 44
+    width: Workbench.windowSize.width > 0 ? Workbench.windowSize.width : Kirigami.Units.gridUnit * 72
+    height: Workbench.windowSize.height > 0 ? Workbench.windowSize.height : Kirigami.Units.gridUnit * 44
     minimumWidth: Kirigami.Units.gridUnit * 40
     minimumHeight: Kirigami.Units.gridUnit * 24
 
@@ -23,6 +23,12 @@ Kirigami.ApplicationWindow {
     pageStack.initialPage: LivePage {
         fullScreen: root.isFullScreen
         onFullScreenToggled: root.toggleFullScreen()
+    }
+
+    onClosing: {
+        if (root.visibility === Window.Windowed) {
+            Workbench.windowSize = Qt.size(root.width, root.height);
+        }
     }
 
     Component.onCompleted: {

@@ -17,7 +17,7 @@ PanelPage {
         visible: root.controls.count === 0
         wrapMode: Text.WordWrap
         color: Kirigami.Theme.disabledTextColor
-        text: Workbench.camera.devicePath.length > 0 ? qsTr("This camera has no settings of its own. Use the Image panel instead.") : qsTr("The settings built into the camera appear here once one is connected.")
+        text: Workbench.camera.devicePath.length > 0 ? qsTr("This camera has no settings of its own, which is common for microscopes. The Image panel works with every camera.") : qsTr("The settings built into the camera appear here once one is connected.")
     }
 
     Repeater {
