@@ -6,6 +6,13 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-25
+
+### Added
+- Focus peaking and a focus meter that remembers the sharpest position
+- Focus stacking: aligns and merges a series of pictures into one that is sharp everywhere
+- Compare with a reference picture as overlay, difference, split or blinking, with automatic alignment
+
 ## [0.0.6] - 2026-12-25
 
 ### Added

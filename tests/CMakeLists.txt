@@ -5,7 +5,7 @@ target_include_directories(tst_smoke PRIVATE ${CMAKE_BINARY_DIR}/src)
 target_link_libraries(tst_smoke PRIVATE Qt6::Test)
 add_test(NAME smoke COMMAND tst_smoke)
 
-foreach(name adjustments annotations capture deviceinfo devicemonitor video viewtransform)
+foreach(name adjustments annotations capture deviceinfo devicemonitor focus video viewtransform)
     qt_add_executable(tst_${name} tst_${name}.cpp)
     target_link_libraries(tst_${name} PRIVATE Qt6::Test benchscope_core)
     add_test(NAME ${name} COMMAND tst_${name})

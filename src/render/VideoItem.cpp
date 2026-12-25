@@ -53,53 +53,41 @@ VideoItem::VideoItem(QQuickItem *parent)
 
 void VideoItem::setCamera(CameraController *camera)
 {
-    if (m_camera == camera) {
-        return;
+    if (follow(m_camera, camera, &CameraController::frameChanged)) {
+        Q_EMIT cameraChanged();
     }
-    if (m_camera) {
-        m_camera->disconnect(this);
-    }
-    m_camera = camera;
-    if (camera != nullptr) {
-        connect(camera, &CameraController::frameChanged, this, &QQuickItem::update);
-        connect(camera, &CameraController::frameSizeChanged, this, &QQuickItem::update);
-    }
-    Q_EMIT cameraChanged();
-    update();
 }
 
 void VideoItem::setView(ViewTransform *view)
 {
-    if (m_view == view) {
-        return;
+    if (follow(m_view, view, &ViewTransform::changed)) {
+        if (view != nullptr) {
+            view->setViewportSize(size());
+        }
+        updateDevicePixelRatio();
+        Q_EMIT viewChanged();
     }
-    if (m_view) {
-        m_view->disconnect(this);
-    }
-    m_view = view;
-    if (view != nullptr) {
-        connect(view, &ViewTransform::changed, this, &QQuickItem::update);
-        view->setViewportSize(size());
-    }
-    updateDevicePixelRatio();
-    Q_EMIT viewChanged();
-    update();
 }
 
 void VideoItem::setAdjustments(Adjustments *adjustments)
 {
-    if (m_adjustments == adjustments) {
-        return;
+    if (follow(m_adjustments, adjustments, &Adjustments::changed)) {
+        Q_EMIT adjustmentsChanged();
     }
-    if (m_adjustments) {
-        m_adjustments->disconnect(this);
+}
+
+void VideoItem::setFocusAids(FocusController *focusAids)
+{
+    if (follow(m_focusAids, focusAids, &FocusController::changed)) {
+        Q_EMIT focusAidsChanged();
     }
-    m_adjustments = adjustments;
-    if (adjustments != nullptr) {
-        connect(adjustments, &Adjustments::changed, this, &QQuickItem::update);
+}
+
+void VideoItem::setReference(Reference *reference)
+{
+    if (follow(m_reference, reference, &Reference::changed)) {
+        Q_EMIT referenceChanged();
     }
-    Q_EMIT adjustmentsChanged();
-    update();
 }
 
 void VideoItem::geometryChange(const QRectF &newGeometry, const QRectF &oldGeometry)
@@ -149,12 +137,26 @@ QSGNode *VideoItem::updatePaintNode(QSGNode *node, UpdatePaintNodeData * /*data*
     auto *video = static_cast<VideoNode *>(node);
     if (video == nullptr) {
         video = new VideoNode;
+        m_uploadedReference = 0;
     }
     VideoMaterial &material = video->videoMaterial();
     material.setFrame(frame);
     VideoMaterial::Look look;
     if (m_adjustments) {
         look.colors = m_adjustments->pipeline();
+    }
+    if (m_focusAids && m_focusAids->isPeaking()) {
+        look.peakingColor = m_focusAids->peakingColor();
+        look.peakingSensitivity = static_cast<float>(m_focusAids->sensitivity());
+    }
+    if (m_reference) {
+        m_reference->applyTo(look);
+        const QImage &image = m_reference->image();
+        const qint64 key = image.isNull() ? 0 : image.cacheKey();
+        if (key != m_uploadedReference) {
+            material.setReferenceImage(image);
+            m_uploadedReference = key;
+        }
     }
     material.setLook(look);
     // Show real pixels instead of a blur once they are large enough to see.

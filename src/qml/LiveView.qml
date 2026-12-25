@@ -41,6 +41,8 @@ Rectangle {
         camera: root.camera
         view: root.view
         adjustments: Workbench.adjustments
+        focusAids: Workbench.focusAids
+        reference: Workbench.reference
         opacity: root.streaming || root.camera.frozen ? 1 : 0.25
 
         Behavior on opacity {
@@ -133,6 +135,15 @@ Rectangle {
         }
         onReleased: overlay.release()
         onDoubleClicked: root.annotations.finish()
+    }
+
+    FocusMeter {
+        anchors {
+            bottom: parent.bottom
+            horizontalCenter: parent.horizontalCenter
+            bottomMargin: Kirigami.Units.gridUnit
+        }
+        visible: Workbench.focusAids.metering && root.streaming
     }
 
     // A short flash confirms a picture.

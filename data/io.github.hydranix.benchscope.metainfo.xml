@@ -22,6 +22,9 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.0.7" date="2026-12-25">
+      <description><p>Focus peaking, focus meter, focus stacking and comparison with a reference picture.</p></description>
+    </release>
     <release version="0.0.6" date="2026-12-25">
       <description><p>Take pictures, record video and shoot time lapses, sorted into a folder per job.</p></description>
     </release>

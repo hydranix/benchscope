@@ -100,6 +100,15 @@ Kirigami.Page {
         case "scaleBar":
             Workbench.guides.scaleBar = !Workbench.guides.scaleBar;
             break;
+        case "peaking":
+            Workbench.focusAids.peaking = !Workbench.focusAids.peaking;
+            break;
+        case "focusMeter":
+            Workbench.focusAids.metering = !Workbench.focusAids.metering;
+            break;
+        case "addToStack":
+            Workbench.focusAids.addToStack();
+            break;
         case "sidePanel":
             if (Workbench.panel.length > 0) {
                 root.lastPanel = Workbench.panel;
@@ -160,6 +169,20 @@ Kirigami.Page {
             root.notify(qsTr("Copied the picture"));
         }
 
+        function onFailed(message: string): void {
+            root.notify(message);
+        }
+    }
+
+    Connections {
+        target: Workbench.focusAids
+        function onFailed(message: string): void {
+            root.notify(message);
+        }
+    }
+
+    Connections {
+        target: Workbench.reference
         function onFailed(message: string): void {
             root.notify(message);
         }
