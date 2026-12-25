@@ -7,6 +7,7 @@
 
 #include <QAbstractListModel>
 #include <QList>
+#include <QtQmlIntegration/qqmlintegration.h>
 
 namespace benchscope {
 
@@ -14,6 +15,8 @@ class DeviceMonitor;
 
 class DeviceListModel : public QAbstractListModel {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("Provided by Workbench")
     Q_PROPERTY(int count READ count NOTIFY countChanged)
 
 public:

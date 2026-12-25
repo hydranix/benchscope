@@ -32,6 +32,13 @@ QString DeviceInfo::vidPid() const
     return vendorId + QLatin1Char(':') + productId;
 }
 
+QString DeviceInfo::identity() const
+{
+    QString text = QStringList { vidPid(), serial, cardName }.join(QLatin1Char('|'));
+    // Keeps the text usable as a settings group name.
+    return text.replace(QLatin1Char('/'), QLatin1Char('_'));
+}
+
 QString DeviceInfo::formatSummary() const
 {
     QStringList names;

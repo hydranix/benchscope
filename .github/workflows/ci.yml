@@ -17,7 +17,7 @@ jobs:
       - name: Install dependencies
         run: |
           pacman -Syu --noconfirm base-devel cmake ninja extra-cmake-modules qt6-base \
-            qt6-declarative qt6-shadertools kirigami qqc2-desktop-style systemd-libs clang \
+            qt6-declarative qt6-shadertools kirigami libjpeg-turbo qqc2-desktop-style systemd-libs clang \
             appstream desktop-file-utils git
 
       - uses: actions/checkout@v4

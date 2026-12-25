@@ -1,34 +1,75 @@
-qt_add_library(benchscope_core STATIC
-    app/Log.cpp
-    camera/DeviceInfo.cpp
-    camera/DeviceListing.cpp
-    camera/DeviceListModel.cpp
-    camera/DeviceMonitor.cpp
-    camera/V4l2Device.cpp
-)
-target_include_directories(benchscope_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(benchscope_core PUBLIC Qt6::Core PRIVATE PkgConfig::UDEV)
-
-qt_add_executable(benchscope
-    main.cpp
-)
-
 configure_file(version.h.in ${CMAKE_CURRENT_BINARY_DIR}/version.h @ONLY)
-target_include_directories(benchscope PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 
-qt_add_qml_module(benchscope
+# Everything except main() lives in a static library, so the tests can link it.
+qt_add_library(benchscope_core STATIC)
+qt_add_qml_module(benchscope_core
     URI io.github.hydranix.benchscope
     VERSION 1.0
+    SOURCES
+        app/Log.cpp app/Log.h
+        app/Settings.cpp app/Settings.h
+        app/ShortcutModel.cpp app/ShortcutModel.h
+        app/Workbench.cpp app/Workbench.h
+        camera/CameraController.cpp camera/CameraController.h
+        camera/CaptureMode.cpp camera/CaptureMode.h
+        camera/Decoder.cpp camera/Decoder.h
+        camera/DeviceInfo.cpp camera/DeviceInfo.h
+        camera/DeviceListing.cpp camera/DeviceListing.h
+        camera/DeviceListModel.cpp camera/DeviceListModel.h
+        camera/DeviceMonitor.cpp camera/DeviceMonitor.h
+        camera/Frame.cpp camera/Frame.h
+        camera/FrameSource.cpp camera/FrameSource.h
+        camera/TestPatternSource.cpp camera/TestPatternSource.h
+        camera/V4l2Device.cpp camera/V4l2Device.h
+        camera/V4l2Stream.cpp camera/V4l2Stream.h
+        render/ColorPipeline.cpp render/ColorPipeline.h
+        render/VideoItem.cpp render/VideoItem.h
+        render/VideoMaterial.cpp render/VideoMaterial.h
+        render/ViewTransform.cpp render/ViewTransform.h
     QML_FILES
+        qml/LivePage.qml
+        qml/LiveView.qml
         qml/Main.qml
+        qml/MainToolBar.qml
+        qml/StatusStrip.qml
+        qml/ToolBarButton.qml
 )
 
+qt_add_shaders(benchscope_core "benchscope_shaders"
+    BATCHABLE PRECOMPILE OPTIMIZED
+    PREFIX "/benchscope"
+    BASE "render"
+    FILES
+        render/shaders/video.frag
+        render/shaders/video.vert
+)
+
+target_include_directories(benchscope_core
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_BINARY_DIR}
+    PRIVATE
+        # The generated type registration includes headers by file name.
+        app camera render
+)
+target_link_libraries(benchscope_core
+    PUBLIC
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Qml
+        Qt6::Quick
+    PRIVATE
+        Qt6::GuiPrivate
+        PkgConfig::TURBOJPEG
+        PkgConfig::UDEV
+)
+
+qt_add_executable(benchscope main.cpp)
+# Kirigami's plugins are loaded at run time, there is nothing to link.
+set_target_properties(benchscope PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN TRUE)
 target_link_libraries(benchscope PRIVATE
     benchscope_core
-    Qt6::Core
-    Qt6::Gui
-    Qt6::Qml
-    Qt6::Quick
+    benchscope_coreplugin
     Qt6::QuickControls2
 )
 

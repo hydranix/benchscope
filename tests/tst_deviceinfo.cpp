@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Hydranix
 
+#include "camera/CaptureMode.h"
 #include "camera/DeviceInfo.h"
 #include "camera/DeviceListing.h"
 
@@ -119,6 +120,47 @@ private Q_SLOTS:
         format.sizes = { size };
         info.formats = { format };
         QVERIFY(formatDeviceListing({ info }).contains(QStringLiteral("640x480: unknown fps\n")));
+    }
+
+    void captureModesAreSorted()
+    {
+        DeviceInfo info;
+        PixelFormat h264 = mjpeg();
+        h264.fourcc = V4L2_PIX_FMT_H264;
+        PixelFormat yuyv = mjpeg();
+        yuyv.fourcc = V4L2_PIX_FMT_YUYV;
+        yuyv.sizes[0].width = 1920;
+        yuyv.sizes[0].height = 1080;
+        yuyv.sizes[0].intervals = { { 1, 5 } };
+        info.formats = { mjpeg(), h264, yuyv };
+
+        const QList<CaptureMode> modes = captureModes(info);
+        QCOMPARE(modes.size(), 3);
+        QCOMPARE(modes.at(0).label(), QStringLiteral("1920 × 1080, 5 fps, YUYV"));
+        QCOMPARE(modes.at(1).label(), QStringLiteral("1280 × 720, 30 fps, MJPG"));
+        // A fluid picture beats a larger one that stutters.
+        QCOMPARE(preferredMode(modes), 1);
+        QCOMPARE(preferredMode({ }), -1);
+    }
+
+    void captureModesOfRanges()
+    {
+        PixelFormat format = mjpeg();
+        FrameSize &size = format.sizes[0];
+        size.isRange = true;
+        size.width = 320;
+        size.height = 240;
+        size.maxWidth = 1920;
+        size.maxHeight = 1080;
+        size.stepWidth = 16;
+        size.stepHeight = 8;
+        size.intervalsAreRange = true;
+        DeviceInfo info;
+        info.formats = { format };
+        const QList<CaptureMode> modes = captureModes(info);
+        QCOMPARE(modes.constFirst().width, 1920U);
+        QCOMPARE(modes.constLast().width, 320U);
+        QCOMPARE(modes.count(modes.constFirst()), 1);
     }
 
     void emptyListing()
