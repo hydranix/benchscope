@@ -205,7 +205,7 @@ void CameraController::setFrozen(bool frozen)
 
 QString CameraController::deviceName() const
 {
-    return m_testPattern ? tr("Test pattern") : m_device.cardName;
+    return m_testPattern ? tr("Test pattern") : m_device.displayName();
 }
 
 QStringList CameraController::modeLabels() const

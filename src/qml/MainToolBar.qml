@@ -15,6 +15,8 @@ QQC2.ToolBar {
     readonly property bool hasPicture: Workbench.camera.frameSize.width > 0
 
     signal triggered(string action)
+    signal settingsRequested
+    signal aboutRequested
 
     contentItem: RowLayout {
         spacing: Kirigami.Units.smallSpacing
@@ -186,6 +188,41 @@ QQC2.ToolBar {
             icon.name: Workbench.capture.paused ? "media-playback-start" : "media-playback-pause"
             text: Workbench.capture.paused ? qsTr("Continue recording") : qsTr("Pause recording")
             onClicked: Workbench.capture.paused = !Workbench.capture.paused
+        }
+
+        QQC2.ToolSeparator {}
+
+        ToolBarButton {
+            id: menuButton
+
+            icon.name: "application-menu"
+            text: qsTr("Menu")
+            down: applicationMenu.visible || pressed
+            onClicked: applicationMenu.popup(menuButton, menuButton.width - applicationMenu.width, menuButton.height)
+
+            QQC2.Menu {
+                id: applicationMenu
+
+                QQC2.MenuItem {
+                    icon.name: "folder-open"
+                    text: qsTr("Open the Capture Folder")
+                    onTriggered: Workbench.capture.openFolder()
+                }
+
+                QQC2.MenuSeparator {}
+
+                QQC2.MenuItem {
+                    icon.name: "configure"
+                    text: qsTr("Settings…")
+                    onTriggered: root.settingsRequested()
+                }
+
+                QQC2.MenuItem {
+                    icon.name: "help-about"
+                    text: qsTr("About BenchScope")
+                    onTriggered: root.aboutRequested()
+                }
+            }
         }
     }
 }

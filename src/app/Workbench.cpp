@@ -15,6 +15,8 @@ namespace benchscope {
 namespace {
 
 const QString kPanelKey = QStringLiteral("window/panel");
+const QString kSizeKey = QStringLiteral("window/size");
+const QString kScreenKey = QStringLiteral("window/keepsScreenOn");
 
 } // namespace
 
@@ -26,6 +28,8 @@ Workbench::Workbench(QObject *parent)
     , m_capture(&m_camera, [this] { return captureLook(); })
     , m_focusAids(&m_camera, [this] { return m_adjustments.pipeline(); })
     , m_panel(Settings().value(kPanelKey, QStringLiteral("image")).toString())
+    , m_keepsScreenOn(Settings().value(kScreenKey, true).toBool())
+    , m_windowSize(Settings().value(kSizeKey).toSize())
 {
     s_instance = this;
     m_devices.attach(&m_monitor);
@@ -44,6 +48,8 @@ Workbench::Workbench(QObject *parent)
         }
     });
 
+    connect(&m_camera, &CameraController::stateChanged, this, &Workbench::updateScreenKeeper);
+    connect(&m_remote, &RemoteControl::triggered, this, &Workbench::actionRequested);
     connect(&m_focusAids, &FocusController::merged, &m_capture, [this](const QImage &image) {
         // The stack is in camera orientation; save it the way it is seen.
         m_capture.saveImage(image.transformed(m_view.orientation()), QStringLiteral("-stack"));
@@ -102,10 +108,42 @@ void Workbench::setPanel(const QString &panel)
     Q_EMIT panelChanged();
 }
 
+void Workbench::setKeepsScreenOn(bool keeps)
+{
+    if (m_keepsScreenOn != keeps) {
+        m_keepsScreenOn = keeps;
+        Settings().setValue(kScreenKey, keeps);
+        updateScreenKeeper();
+        Q_EMIT keepsScreenOnChanged();
+    }
+}
+
+void Workbench::updateScreenKeeper()
+{
+    m_screenKeeper.setActive(
+        m_keepsScreenOn && m_camera.state() == CameraController::State::Streaming);
+}
+
+void Workbench::setWindowSize(QSize size)
+{
+    if (m_windowSize != size) {
+        m_windowSize = size;
+        Settings().setValue(kSizeKey, size);
+        Q_EMIT windowSizeChanged();
+    }
+}
+
 void Workbench::balanceWhite(QPointF viewPoint)
 {
     if (const FramePtr frame = m_camera.frame()) {
         m_adjustments.balanceWhite(*frame, m_view.toImage(viewPoint));
+    }
+}
+
+void Workbench::spreadLevels()
+{
+    if (const FramePtr frame = m_camera.frame()) {
+        m_adjustments.spreadLevels(*frame);
     }
 }
 

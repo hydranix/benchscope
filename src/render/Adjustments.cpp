@@ -312,6 +312,52 @@ void Adjustments::removePreset(const QString &name)
     Q_EMIT presetsChanged();
 }
 
+void Adjustments::spreadLevels(const Frame &frame)
+{
+    if (!frame.hasPixels()) {
+        return;
+    }
+    std::array<int, 256> counts { };
+    const Frame::Plane &luma = frame.planes[0];
+    for (int y = 0; y < luma.height; ++y) {
+        const quint8 *row = frame.plane(0) + static_cast<qsizetype>(y) * luma.stride;
+        for (int x = 0; x < luma.width; ++x) {
+            ++counts[row[x]];
+        }
+    }
+    // Ignore the outermost half percent: glints and dead pixels.
+    const int ignored = luma.width * luma.height / 200;
+    int low = 0;
+    for (int seen = counts[0]; low < 255 && seen <= ignored;
+        seen += counts[static_cast<size_t>(low)]) {
+        ++low;
+    }
+    int high = 255;
+    for (int seen = counts[255]; high > 0 && seen <= ignored;
+        seen += counts[static_cast<size_t>(high)]) {
+        --high;
+    }
+    // An evenly dark or bright picture would only become noise.
+    constexpr int leastSpread = 24;
+    if (high - low < leastSpread) {
+        return;
+    }
+    const double black = frame.fullRange ? 0.0 : 16.0;
+    const double range = frame.fullRange ? 255.0 : 219.0;
+    const double from = (low - black) / range;
+    const double to = (high - black) / range;
+    // The inverse of the contrast step in pipelineFor().
+    const double factor = std::clamp(0.96 / (to - from), 0.25, 4.0);
+    const double brightness = 2.0 * (0.02 - factor * from - 0.5 + 0.5 * factor);
+    Values values = m_values;
+    values.sliders[Contrast]
+        = static_cast<int>(std::lround(100.0 * std::log(factor) / std::log(4.0)));
+    values.sliders[Brightness]
+        = std::clamp(static_cast<int>(std::lround(100.0 * brightness)), -100, 100);
+    values.sliders[Gamma] = 0;
+    apply(values);
+}
+
 void Adjustments::balanceWhite(const Frame &frame, QPointF imagePoint)
 {
     const QImage image = renderFrame(frame, { });

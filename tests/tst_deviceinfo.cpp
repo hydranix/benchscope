@@ -62,6 +62,20 @@ private Q_SLOTS:
         QCOMPARE(info.vidPid(), QStringLiteral("0c45:6366"));
     }
 
+    void displayName()
+    {
+        const auto shown = [](const char *card) {
+            DeviceInfo info;
+            info.cardName = QString::fromLatin1(card);
+            return info.displayName();
+        };
+        QCOMPARE(shown("GENERAL - AUDIO: Digital Micros"), QStringLiteral("Digital Microscope"));
+        QCOMPARE(shown("HD Webcam: HD Webcam"), QStringLiteral("HD Webcam"));
+        QCOMPARE(shown("HD Webcam: IR Camera"), QStringLiteral("IR Camera"));
+        QCOMPARE(shown("USB2.0 Micros"), QStringLiteral("USB2.0 Micros"));
+        QCOMPARE(shown("Scope: "), QStringLiteral("Scope: "));
+    }
+
     void formatSummary()
     {
         DeviceInfo info;

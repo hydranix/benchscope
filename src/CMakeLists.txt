@@ -7,6 +7,8 @@ qt_add_qml_module(benchscope_core
     VERSION 1.0
     SOURCES
         app/Log.cpp app/Log.h
+        app/RemoteControl.cpp app/RemoteControl.h
+        app/ScreenKeeper.cpp app/ScreenKeeper.h
         app/Settings.cpp app/Settings.h
         app/ShortcutModel.cpp app/ShortcutModel.h
         app/Workbench.cpp app/Workbench.h
@@ -46,6 +48,7 @@ qt_add_qml_module(benchscope_core
         render/VideoMaterial.cpp render/VideoMaterial.h
         render/ViewTransform.cpp render/ViewTransform.h
     QML_FILES
+        qml/AboutPage.qml
         qml/CameraPanel.qml
         qml/CapturePanel.qml
         qml/ComparePanel.qml
@@ -61,6 +64,8 @@ qt_add_qml_module(benchscope_core
         qml/NameDialog.qml
         qml/PanelPage.qml
         qml/RailButton.qml
+        qml/SettingsPage.qml
+        qml/ShortcutField.qml
         qml/SidePanel.qml
         qml/SliderRow.qml
         qml/StatusStrip.qml
@@ -92,6 +97,7 @@ target_link_libraries(benchscope_core
         Qt6::Qml
         Qt6::Quick
     PRIVATE
+        Qt6::DBus
         Qt6::GuiPrivate
         PkgConfig::TURBOJPEG
         PkgConfig::UDEV

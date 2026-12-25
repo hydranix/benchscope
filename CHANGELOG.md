@@ -6,6 +6,16 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.8] - 2026-12-25
+
+### Added
+- Settings page: capture folder, file names, JPEG quality and a key for every action, including USB foot pedals
+- `--trigger` runs an action in the open window, for desktop-wide shortcuts
+- One-click automatic contrast for cameras without settings of their own
+- The screen stays on while the camera runs
+- Readable names for cameras that report cut-off ones
+- Manual page, screenshots and desktop actions
+
 ## [0.0.7] - 2026-12-25
 
 ### Added

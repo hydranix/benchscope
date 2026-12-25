@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "app/RemoteControl.h"
+#include "app/ScreenKeeper.h"
 #include "app/ShortcutModel.h"
 #include "camera/CameraController.h"
 #include "camera/ControlListModel.h"
@@ -45,6 +47,9 @@ class Workbench : public QObject {
     Q_PROPERTY(benchscope::ShortcutModel *shortcuts READ shortcuts CONSTANT)
     // Name of the open side panel, empty when it is closed.
     Q_PROPERTY(QString panel READ panel WRITE setPanel NOTIFY panelChanged)
+    Q_PROPERTY(
+        bool keepsScreenOn READ keepsScreenOn WRITE setKeepsScreenOn NOTIFY keepsScreenOnChanged)
+    Q_PROPERTY(QSize windowSize READ windowSize WRITE setWindowSize NOTIFY windowSizeChanged)
 
 public:
     struct Options {
@@ -76,8 +81,15 @@ public:
     QString panel() const { return m_panel; }
     void setPanel(const QString &panel);
 
+    bool keepsScreenOn() const { return m_keepsScreenOn; }
+    void setKeepsScreenOn(bool keeps);
+    // Size of the window when it was last closed, empty on the first start.
+    QSize windowSize() const { return m_windowSize; }
+    void setWindowSize(QSize size);
+
     // Makes the color under a viewport point neutral.
     Q_INVOKABLE void balanceWhite(QPointF viewPoint);
+    Q_INVOKABLE void spreadLevels();
     // Uses the selected distance as the ruler for the current scale.
     Q_INVOKABLE void calibrate(double length);
     Q_INVOKABLE void copyMeasurements() const;
@@ -88,9 +100,14 @@ public:
 
 Q_SIGNALS:
     void panelChanged();
+    void keepsScreenOnChanged();
+    void windowSizeChanged();
+    // Another program asked for an action of the shortcut list.
+    void actionRequested(const QString &action);
 
 private:
     CaptureLook captureLook() const;
+    void updateScreenKeeper();
 
     static Workbench *s_instance;
 
@@ -107,7 +124,11 @@ private:
     FocusController m_focusAids;
     Reference m_reference;
     ShortcutModel m_shortcuts;
+    RemoteControl m_remote;
+    ScreenKeeper m_screenKeeper;
     QString m_panel;
+    bool m_keepsScreenOn = true;
+    QSize m_windowSize;
 };
 
 } // namespace benchscope

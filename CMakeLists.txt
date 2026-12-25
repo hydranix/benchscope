@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(benchscope
-    VERSION 0.0.7
+    VERSION 0.0.8
     DESCRIPTION "Low-latency viewer for USB microscopes on the electronics repair bench"
     HOMEPAGE_URL "https://github.com/hydranix/benchscope"
     LANGUAGES CXX)
@@ -21,7 +21,7 @@ list(APPEND CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 include(KDEInstallDirs)
 include(ECMInstallIcons)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 ShaderTools)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core DBus Gui Qml Quick QuickControls2 ShaderTools)
 # QRhi is semi-public: the package has to be rebuilt for new Qt minor versions.
 set(QT_NO_PRIVATE_MODULE_WARNING ON)
 if(Qt6_VERSION VERSION_GREATER_EQUAL 6.10)
@@ -55,5 +55,6 @@ endif()
 
 install(FILES data/${BENCHSCOPE_APP_ID}.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES data/${BENCHSCOPE_APP_ID}.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
+install(FILES data/benchscope.1 DESTINATION ${KDE_INSTALL_MANDIR}/man1)
 install(FILES data/icons/${BENCHSCOPE_APP_ID}.svg
         DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)

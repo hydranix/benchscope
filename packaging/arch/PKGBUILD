@@ -4,7 +4,7 @@
 #   makepkg -si
 
 pkgname=benchscope-git
-pkgver=0.0.7
+pkgver=0.0.8
 pkgrel=1
 pkgdesc="Low-latency viewer for USB microscopes on the electronics repair bench"
 arch=('x86_64' 'aarch64')
