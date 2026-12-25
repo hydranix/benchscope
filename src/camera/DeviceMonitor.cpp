@@ -24,6 +24,7 @@ template <typename T>
 using UdevPtr = std::unique_ptr<T, UdevDeleter>;
 
 constexpr const char *kSubsystem = "video4linux";
+constexpr QLatin1StringView kRemovableProperty("BENCHSCOPE_REMOVABLE");
 
 DeviceMonitor::Properties readProperties(udev_device *device)
 {
@@ -33,6 +34,13 @@ DeviceMonitor::Properties readProperties(udev_device *device)
         const char *value = udev_list_entry_get_value(entry);
         properties.insert(QString::fromUtf8(udev_list_entry_get_name(entry)),
             value != nullptr ? QString::fromUtf8(value) : QString());
+    }
+    // The parent belongs to the device, so it is not released here.
+    udev_device *usb = udev_device_get_parent_with_subsystem_devtype(device, "usb", "usb_device");
+    const char *removable
+        = usb != nullptr ? udev_device_get_sysattr_value(usb, "removable") : nullptr;
+    if (removable != nullptr) {
+        properties.insert(kRemovableProperty, QString::fromUtf8(removable));
     }
     return properties;
 }
@@ -159,6 +167,7 @@ void DeviceMonitor::addDevice(const QString &devnode, const Properties &properti
     info.vendorId = properties.value(QStringLiteral("ID_VENDOR_ID"));
     info.productId = properties.value(QStringLiteral("ID_MODEL_ID"));
     info.serial = properties.value(QStringLiteral("ID_SERIAL_SHORT"));
+    info.builtIn = properties.value(kRemovableProperty) == QLatin1String("fixed");
 
     const auto position = std::ranges::find_if(
         m_devices, [&](const DeviceInfo &other) { return devicePathLess(info.path, other.path); });

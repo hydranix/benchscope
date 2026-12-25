@@ -10,14 +10,17 @@ the scope, shows the image with as little delay as the hardware allows, and puts
 the tools you actually use while soldering and inspecting boards one click away.
 
 > **Status: early development (pre-alpha).** The application is being written
-> from scratch and is not usable yet. Features below describe the goal for the
-> first beta (0.1.0); see [CHANGELOG.md](CHANGELOG.md) for what has landed.
+> from scratch: the live view works, most tools are still missing. Features below
+> describe the goal for the first beta (0.1.0); see [CHANGELOG.md](CHANGELOG.md)
+> for what has landed.
 
 ## Usage
 
 ```sh
-benchscope                 # start the viewer
-benchscope --list-devices  # list capture devices with their formats, sizes and frame rates
+benchscope                        # start the viewer
+benchscope --device /dev/video2   # open a particular camera
+benchscope --test-pattern         # look around without a microscope
+benchscope --list-devices         # list capture devices with their formats, sizes and frame rates
 ```
 
 ## Planned features
@@ -55,7 +58,8 @@ benchscope --list-devices  # list capture devices with their formats, sizes and 
 
 - Linux with a V4L2/UVC camera (any USB microscope that shows up as `/dev/video*`)
 - Qt ≥ 6.8, KDE Frameworks 6 (Kirigami, qqc2-desktop-style)
-- CMake ≥ 3.25, a C++20 compiler, extra-cmake-modules
+- libjpeg-turbo ≥ 3.0
+- To build: CMake ≥ 3.25, a C++20 compiler, extra-cmake-modules, Qt Shader Tools
 
 Your user must be able to open the camera device. On most distributions this is
 handled automatically for the logged-in user; otherwise add yourself to the

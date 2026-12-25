@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Hydranix
 
+#include "app/Workbench.h"
 #include "camera/DeviceListing.h"
 #include "camera/DeviceMonitor.h"
 #include "version.h"
@@ -32,6 +33,14 @@ void processArguments(QCommandLineParser &parser, const QCoreApplication &app)
     parser.addOption({ QStringLiteral("list-devices"),
         QCoreApplication::translate(
             "BenchScope", "List the connected capture devices with their formats and exit.") });
+    parser.addOption({ { QStringLiteral("d"), QStringLiteral("device") },
+        QCoreApplication::translate("BenchScope", "Open the camera at <path>, e.g. /dev/video2."),
+        QCoreApplication::translate("BenchScope", "path") });
+    parser.addOption({ QStringLiteral("test-pattern"),
+        QCoreApplication::translate(
+            "BenchScope", "Show a generated picture instead of a camera.") });
+    parser.addOption({ { QStringLiteral("f"), QStringLiteral("fullscreen") },
+        QCoreApplication::translate("BenchScope", "Start in full screen.") });
     parser.process(app);
 }
 
@@ -85,11 +94,16 @@ int runViewer(int argc, char *argv[])
         QQuickStyle::setStyle(QStringLiteral("org.kde.desktop"));
     }
 
+    benchscope::Workbench workbench(nullptr);
     QQmlApplicationEngine engine;
+    engine.setInitialProperties(
+        { { QStringLiteral("startFullScreen"), parser.isSet(QStringLiteral("fullscreen")) } });
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app,
         [] { QCoreApplication::exit(EXIT_FAILURE); }, Qt::QueuedConnection);
     engine.loadFromModule("io.github.hydranix.benchscope", "Main");
+    workbench.start(
+        { parser.value(QStringLiteral("device")), parser.isSet(QStringLiteral("test-pattern")) });
 
     return QGuiApplication::exec();
 }

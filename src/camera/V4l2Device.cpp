@@ -18,8 +18,6 @@
 
 namespace benchscope {
 
-namespace {
-
 int retryingIoctl(int fd, unsigned long request, void *argument)
 {
     int result = 0;
@@ -29,15 +27,17 @@ int retryingIoctl(int fd, unsigned long request, void *argument)
     return result;
 }
 
-// Upper bound for every ENUM_* index loop, so a misbehaving driver cannot stall the caller.
-constexpr quint32 kMaxEnumerationIndex = 1024;
-
-Error makeError(const QString &message, int errorNumber)
+Error systemError(const QString &message, int errorNumber)
 {
     return Error { QCoreApplication::translate("V4l2Device", "%1: %2")
                        .arg(message, QString::fromLocal8Bit(std::strerror(errorNumber))),
         errorNumber };
 }
+
+namespace {
+
+// Upper bound for every ENUM_* index loop, so a misbehaving driver cannot stall the caller.
+constexpr quint32 kMaxEnumerationIndex = 1024;
 
 template <size_t N>
 QString fieldToString(const __u8 (&field)[N])
@@ -161,7 +161,7 @@ Result<V4l2Device> V4l2Device::open(const QString &path)
 {
     const int fd = ::open(QFile::encodeName(path).constData(), O_RDWR | O_NONBLOCK | O_CLOEXEC);
     if (fd < 0) {
-        return makeError(
+        return systemError(
             QCoreApplication::translate("V4l2Device", "Cannot open %1").arg(path), errno);
     }
     return V4l2Device(path, fd);
@@ -171,7 +171,7 @@ Result<DeviceInfo> V4l2Device::describe() const
 {
     v4l2_capability capability { };
     if (retryingIoctl(m_fd, VIDIOC_QUERYCAP, &capability) != 0) {
-        return makeError(
+        return systemError(
             QCoreApplication::translate("V4l2Device", "Cannot query %1").arg(m_path), errno);
     }
 

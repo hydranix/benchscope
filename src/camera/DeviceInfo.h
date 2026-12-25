@@ -56,11 +56,15 @@ struct DeviceInfo {
     QString productId;
     QString serial;
     quint32 capabilities = 0;
+    // Wired into the computer, like a laptop webcam.
+    bool builtIn = false;
     QList<PixelFormat> formats;
 
     bool isCaptureDevice() const;
     bool hasFormats() const { return !formats.isEmpty(); }
     QString vidPid() const;
+    // Recognizes the same camera after it was replugged or got another device node.
+    QString identity() const;
     QString formatSummary() const;
     bool operator==(const DeviceInfo &) const = default;
 };

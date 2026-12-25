@@ -9,6 +9,15 @@ project uses [Semantic Versioning](https://semver.org/).
 ### Fixed
 - Devices are listed in natural order (video2 before video10) regardless of the system locale.
 
+## [0.0.3] - 2026-12-25
+
+- Low-latency live view: memory-mapped V4L2 capture that always shows the newest frame, drawn on the GPU
+- MJPEG, YUYV, UYVY, NV12, I420 and greyscale cameras
+- Camera and picture mode selection, remembered per device, with automatic reconnect
+- Zoom, pan, rotate, mirror, freeze frame and full screen
+- Status bar with frame rate and capture-to-screen latency
+- `--device`, `--test-pattern` and `--fullscreen` command-line options
+
 ## [0.0.2] - 2026-12-19
 
 ### Added

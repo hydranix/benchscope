@@ -4,7 +4,7 @@
 #   makepkg -si
 
 pkgname=benchscope-git
-pkgver=0.0.2
+pkgver=0.0.3
 pkgrel=1
 pkgdesc="Low-latency viewer for USB microscopes on the electronics repair bench"
 arch=('x86_64' 'aarch64')
@@ -15,12 +15,13 @@ depends=(
   'glibc'
   'hicolor-icon-theme'
   'kirigami'
+  'libjpeg-turbo'
   'qqc2-desktop-style'
   'qt6-base'
   'qt6-declarative'
   'systemd-libs'
 )
-makedepends=('cmake' 'extra-cmake-modules' 'git' 'ninja')
+makedepends=('cmake' 'extra-cmake-modules' 'git' 'ninja' 'qt6-shadertools')
 provides=('benchscope')
 conflicts=('benchscope')
 source=()

@@ -1,33 +1,33 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Hydranix
 import QtQuick
-import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
 Kirigami.ApplicationWindow {
     id: root
 
-    title: Qt.application.displayName
-    width: Kirigami.Units.gridUnit * 64
-    height: Kirigami.Units.gridUnit * 40
-    minimumWidth: Kirigami.Units.gridUnit * 30
-    minimumHeight: Kirigami.Units.gridUnit * 20
+    property bool startFullScreen: false
+    readonly property bool isFullScreen: root.visibility === Window.FullScreen
 
-    pageStack.initialPage: Kirigami.Page {
-        title: qsTr("Live View")
-        padding: 0
+    function toggleFullScreen(): void {
+        root.visibility = root.isFullScreen ? Window.AutomaticVisibility : Window.FullScreen;
+    }
 
-        Rectangle {
-            anchors.fill: parent
-            color: "black"
+    title: "BenchScope"
+    width: Kirigami.Units.gridUnit * 72
+    height: Kirigami.Units.gridUnit * 44
+    minimumWidth: Kirigami.Units.gridUnit * 40
+    minimumHeight: Kirigami.Units.gridUnit * 24
 
-            Kirigami.PlaceholderMessage {
-                anchors.centerIn: parent
-                width: parent.width - Kirigami.Units.gridUnit * 4
-                icon.name: "camera-web"
-                text: qsTr("No microscope connected")
-                explanation: qsTr("Plug in a USB microscope to begin.")
-            }
+    pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.None
+    pageStack.initialPage: LivePage {
+        fullScreen: root.isFullScreen
+        onFullScreenToggled: root.toggleFullScreen()
+    }
+
+    Component.onCompleted: {
+        if (root.startFullScreen) {
+            root.toggleFullScreen();
         }
     }
 }

@@ -38,6 +38,11 @@ private:
     std::variant<T, Error> m_state;
 };
 
+// ioctl() that is not disturbed by signals.
+int retryingIoctl(int fd, unsigned long request, void *argument);
+
+Error systemError(const QString &message, int errorNumber);
+
 class V4l2Device {
 public:
     V4l2Device(const V4l2Device &) = delete;

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(benchscope
-    VERSION 0.0.2
+    VERSION 0.0.3
     DESCRIPTION "Low-latency viewer for USB microscopes on the electronics repair bench"
     HOMEPAGE_URL "https://github.com/hydranix/benchscope"
     LANGUAGES CXX)
@@ -21,12 +21,20 @@ list(APPEND CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 include(KDEInstallDirs)
 include(ECMInstallIcons)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 ShaderTools)
+# QRhi is semi-public: the package has to be rebuilt for new Qt minor versions.
+set(QT_NO_PRIVATE_MODULE_WARNING ON)
+if(Qt6_VERSION VERSION_GREATER_EQUAL 6.10)
+    # Provides the QRhi headers; older versions bring the target along with Gui.
+    find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
+endif()
 find_package(KF6Kirigami 6.0 REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(UDEV REQUIRED IMPORTED_TARGET libudev)
+pkg_check_modules(TURBOJPEG REQUIRED IMPORTED_TARGET libturbojpeg>=3.0)
 
 qt_standard_project_setup(REQUIRES 6.8)
+set(QT_QML_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/qml)
 
 add_compile_options(-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wno-sign-conversion)
 if(BENCHSCOPE_WARNINGS_AS_ERRORS)
@@ -39,14 +47,10 @@ if(BENCHSCOPE_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
 
-    find_program(BENCHSCOPE_QMLLINT qmllint
-        HINTS ${Qt6_DIR}/../../../bin /usr/lib/qt6/bin)
-    if(BENCHSCOPE_QMLLINT)
-        add_test(NAME qmllint
-            COMMAND ${BENCHSCOPE_QMLLINT}
-                -I ${KDE_INSTALL_FULL_QMLDIR} -I ${Qt6_DIR}/../../../qml
-                ${CMAKE_CURRENT_SOURCE_DIR}/src/qml/Main.qml)
-    endif()
+    # The response file Qt writes for its own lint target knows the C++ types as well.
+    add_test(NAME qmllint
+        COMMAND Qt6::qmllint --max-warnings 0
+            @${CMAKE_CURRENT_BINARY_DIR}/src/.rcc/qmllint/benchscope_core.rsp)
 endif()
 
 install(FILES data/${BENCHSCOPE_APP_ID}.desktop DESTINATION ${KDE_INSTALL_APPDIR})
