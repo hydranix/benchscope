@@ -104,6 +104,7 @@ Q_SIGNALS:
     void windowSizeChanged();
     // Another program asked for an action of the shortcut list.
     void actionRequested(const QString &action);
+    void failed(const QString &message);
 
 private:
     CaptureLook captureLook() const;

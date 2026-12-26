@@ -187,6 +187,10 @@ Kirigami.Page {
         function onActionRequested(action: string): void {
             root.trigger(action);
         }
+
+        function onFailed(message: string): void {
+            root.notify(message);
+        }
     }
 
     Connections {

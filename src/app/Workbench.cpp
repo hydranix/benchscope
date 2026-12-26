@@ -142,8 +142,10 @@ void Workbench::balanceWhite(QPointF viewPoint)
 
 void Workbench::spreadLevels()
 {
-    if (const FramePtr frame = m_camera.frame()) {
-        m_adjustments.spreadLevels(*frame);
+    const FramePtr frame = m_camera.frame();
+    if (frame && !m_adjustments.spreadLevels(*frame)) {
+        Q_EMIT failed(tr("There is almost nothing to see in this picture. Check the light and the "
+                         "lens cap of the microscope."));
     }
 }
 

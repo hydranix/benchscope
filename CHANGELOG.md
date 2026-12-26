@@ -6,6 +6,11 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.10] - 2026-12-25
+
+### Fixed
+- Automatic contrast now says when the picture is too dark or even to adjust, instead of doing nothing
+
 ## [0.0.9] - 2026-12-25
 
 ### Fixed

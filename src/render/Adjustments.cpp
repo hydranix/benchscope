@@ -312,10 +312,10 @@ void Adjustments::removePreset(const QString &name)
     Q_EMIT presetsChanged();
 }
 
-void Adjustments::spreadLevels(const Frame &frame)
+bool Adjustments::spreadLevels(const Frame &frame)
 {
     if (!frame.hasPixels()) {
-        return;
+        return false;
     }
     std::array<int, 256> counts { };
     const Frame::Plane &luma = frame.planes[0];
@@ -340,7 +340,7 @@ void Adjustments::spreadLevels(const Frame &frame)
     // An evenly dark or bright picture would only become noise.
     constexpr int leastSpread = 24;
     if (high - low < leastSpread) {
-        return;
+        return false;
     }
     const double black = frame.fullRange ? 0.0 : 16.0;
     const double range = frame.fullRange ? 255.0 : 219.0;
@@ -356,6 +356,7 @@ void Adjustments::spreadLevels(const Frame &frame)
         = std::clamp(static_cast<int>(std::lround(100.0 * brightness)), -100, 100);
     values.sliders[Gamma] = 0;
     apply(values);
+    return true;
 }
 
 void Adjustments::balanceWhite(const Frame &frame, QPointF imagePoint)
