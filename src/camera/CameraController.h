@@ -112,6 +112,8 @@ private:
     DeviceMonitor *m_monitor;
     // Set once every camera is known, so the first one found is not opened blindly.
     bool m_followsHotplug = false;
+    // From the command line, empty for the best guess.
+    QString m_requestedPath;
     std::unique_ptr<FrameSource> m_source;
     DeviceInfo m_device;
     QList<CaptureMode> m_modes;

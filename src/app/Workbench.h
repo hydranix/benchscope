@@ -3,8 +3,8 @@
 
 #pragma once
 
+#include "app/Inhibitor.h"
 #include "app/RemoteControl.h"
-#include "app/ScreenKeeper.h"
 #include "app/ShortcutModel.h"
 #include "camera/CameraController.h"
 #include "camera/ControlListModel.h"
@@ -108,10 +108,13 @@ Q_SIGNALS:
 
 private:
     CaptureLook captureLook() const;
-    void updateScreenKeeper();
+    void updateInhibitors();
 
     static Workbench *s_instance;
 
+    // First, so they outlive the camera and the recorder that drive them.
+    Inhibitor m_screenInhibitor { Inhibitor::Target::ScreenOff };
+    Inhibitor m_sleepInhibitor { Inhibitor::Target::Sleep };
     DeviceMonitor m_monitor;
     DeviceListModel m_devices;
     CameraController m_camera;
@@ -126,7 +129,6 @@ private:
     Reference m_reference;
     ShortcutModel m_shortcuts;
     RemoteControl m_remote;
-    ScreenKeeper m_screenKeeper;
     QString m_panel;
     bool m_keepsScreenOn = true;
     QSize m_windowSize;

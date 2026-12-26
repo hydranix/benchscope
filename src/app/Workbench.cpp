@@ -48,7 +48,9 @@ Workbench::Workbench(QObject *parent)
         }
     });
 
-    connect(&m_camera, &CameraController::stateChanged, this, &Workbench::updateScreenKeeper);
+    connect(&m_camera, &CameraController::stateChanged, this, &Workbench::updateInhibitors);
+    connect(&m_capture, &CaptureController::recordingChanged, this, &Workbench::updateInhibitors);
+    connect(&m_capture, &CaptureController::timelapseChanged, this, &Workbench::updateInhibitors);
     connect(&m_remote, &RemoteControl::triggered, this, &Workbench::actionRequested);
     connect(&m_focusAids, &FocusController::merged, &m_capture, [this](const QImage &image) {
         // The stack is in camera orientation; save it the way it is seen.
@@ -113,15 +115,17 @@ void Workbench::setKeepsScreenOn(bool keeps)
     if (m_keepsScreenOn != keeps) {
         m_keepsScreenOn = keeps;
         Settings().setValue(kScreenKey, keeps);
-        updateScreenKeeper();
+        updateInhibitors();
         Q_EMIT keepsScreenOnChanged();
     }
 }
 
-void Workbench::updateScreenKeeper()
+void Workbench::updateInhibitors()
 {
-    m_screenKeeper.setActive(
+    m_screenInhibitor.setActive(
         m_keepsScreenOn && m_camera.state() == CameraController::State::Streaming);
+    // A recording has to survive a long job even when the screen may turn off.
+    m_sleepInhibitor.setActive(m_capture.isRecording() || m_capture.isTimelapseRunning());
 }
 
 void Workbench::setWindowSize(QSize size)

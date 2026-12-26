@@ -8,6 +8,7 @@
 #include "camera/DeviceMonitor.h"
 #include "camera/TestPatternSource.h"
 
+#include <QFileInfo>
 #include <algorithm>
 
 namespace benchscope {
@@ -38,11 +39,15 @@ CameraController::~CameraController() { stopSource(); }
 void CameraController::startInitial(const QString &path)
 {
     m_followsHotplug = true;
+    m_requestedPath = path;
     const QList<DeviceInfo> &devices = m_monitor->devices();
     if (!path.isEmpty()) {
         const auto wanted = std::ranges::find(devices, path, &DeviceInfo::path);
         if (wanted != devices.end()) {
             openDevice(*wanted);
+        } else if (!QFileInfo::exists(path)) {
+            // Not plugged in yet; it opens as soon as it appears.
+            setState(State::Idle);
         } else {
             setState(State::Failed, tr("%1 is not a camera BenchScope can use.").arg(path));
         }
@@ -118,6 +123,8 @@ void CameraController::retry()
 {
     if (m_modeIndex >= 0) {
         startSource(std::make_unique<V4l2Source>(m_device.path, m_modes.at(m_modeIndex)));
+    } else {
+        startInitial(m_requestedPath);
     }
 }
 

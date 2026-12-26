@@ -10,9 +10,9 @@ inspecting boards one click or key press away.
 
 ![Drawing and measuring on the live view](docs/screenshots/measure.png)
 
-> **Status: pre-release.** All features listed here work, but they have had little
-> testing on real microscopes so far. Reports are welcome in the
-> [issue tracker](https://github.com/hydranix/benchscope/issues).
+> **Status: beta.** Everything listed here is in place. So far it has been tried on one
+> real microscope, a Genesys Logic "Digital Microscope" (`05e3:f12b`). Reports about other
+> models are welcome in the [issue tracker](https://github.com/hydranix/benchscope/issues).
 
 ## Features
 
