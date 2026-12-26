@@ -1,7 +1,4 @@
 # Maintainer: Hydranix <hydranix@gmx.com>
-#
-# Stable release package. Published to the AUR starting with v0.1.0;
-# pkgver and sha256sums are updated at each tagged release.
 
 pkgname=benchscope
 pkgver=0.1.0
@@ -11,11 +8,12 @@ arch=('x86_64' 'aarch64')
 url="https://github.com/hydranix/benchscope"
 license=('GPL-3.0-or-later')
 depends=(
-  'gcc-libs'
   'glibc'
   'hicolor-icon-theme'
   'kirigami'
+  'libgcc'
   'libjpeg-turbo'
+  'libstdc++'
   'qqc2-desktop-style'
   'qt6-base'
   'qt6-declarative'
@@ -23,7 +21,7 @@ depends=(
 )
 makedepends=('cmake' 'extra-cmake-modules' 'ninja' 'qt6-shadertools')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('241f49a5d3867bd072a1a052dbaee22224bf5491d974bd97585451a9241c8149')
 
 build() {
   cmake -S "$pkgname-$pkgver" -B build -G Ninja \
