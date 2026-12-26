@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Hydranix
 
-#include "app/ScreenKeeper.h"
+#include "app/Inhibitor.h"
 
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -12,8 +12,13 @@ namespace benchscope {
 
 namespace {
 
-QDBusMessage screenSaverCall(const QString &method)
+QDBusMessage callTo(Inhibitor::Target target, const QString &method)
 {
+    if (target == Inhibitor::Target::Sleep) {
+        return QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.PowerManagement"),
+            QStringLiteral("/org/freedesktop/PowerManagement/Inhibit"),
+            QStringLiteral("org.freedesktop.PowerManagement.Inhibit"), method);
+    }
     const QString name = QStringLiteral("org.freedesktop.ScreenSaver");
     return QDBusMessage::createMethodCall(
         name, QStringLiteral("/org/freedesktop/ScreenSaver"), name, method);
@@ -21,14 +26,15 @@ QDBusMessage screenSaverCall(const QString &method)
 
 } // namespace
 
-ScreenKeeper::ScreenKeeper(QObject *parent)
+Inhibitor::Inhibitor(Target target, QObject *parent)
     : QObject(parent)
+    , m_target(target)
 {
 }
 
-ScreenKeeper::~ScreenKeeper() { release(); }
+Inhibitor::~Inhibitor() { release(); }
 
-void ScreenKeeper::setActive(bool active)
+void Inhibitor::setActive(bool active)
 {
     if (m_active == active) {
         return;
@@ -41,10 +47,11 @@ void ScreenKeeper::setActive(bool active)
     }
 }
 
-void ScreenKeeper::inhibit()
+void Inhibitor::inhibit()
 {
-    QDBusMessage call = screenSaverCall(QStringLiteral("Inhibit"));
-    call.setArguments({ QStringLiteral("BenchScope"), tr("The microscope is running") });
+    QDBusMessage call = callTo(m_target, QStringLiteral("Inhibit"));
+    call.setArguments({ QStringLiteral("BenchScope"),
+        m_target == Target::Sleep ? tr("Recording") : tr("The microscope is running") });
     auto *watcher
         = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(call), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] {
@@ -62,10 +69,10 @@ void ScreenKeeper::inhibit()
     });
 }
 
-void ScreenKeeper::release()
+void Inhibitor::release()
 {
     if (m_cookie) {
-        QDBusMessage call = screenSaverCall(QStringLiteral("UnInhibit"));
+        QDBusMessage call = callTo(m_target, QStringLiteral("UnInhibit"));
         call.setArguments({ *m_cookie });
         QDBusConnection::sessionBus().send(call);
         m_cookie.reset();

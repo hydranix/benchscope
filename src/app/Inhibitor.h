@@ -8,13 +8,19 @@
 
 namespace benchscope {
 
-// Keeps the screen from turning off: nobody touches the mouse while soldering.
-class ScreenKeeper : public QObject {
+// Keeps the desktop from turning off the screen or going to sleep: nobody touches the mouse while
+// soldering.
+class Inhibitor : public QObject {
     Q_OBJECT
 
 public:
-    explicit ScreenKeeper(QObject *parent = nullptr);
-    ~ScreenKeeper() override;
+    enum class Target {
+        ScreenOff,
+        Sleep,
+    };
+
+    explicit Inhibitor(Target target, QObject *parent = nullptr);
+    ~Inhibitor() override;
 
     void setActive(bool active);
 
@@ -22,6 +28,7 @@ private:
     void inhibit();
     void release();
 
+    Target m_target;
     bool m_active = false;
     std::optional<uint> m_cookie;
 };

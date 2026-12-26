@@ -36,6 +36,9 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.0" date="2026-12-25">
+      <description><p>First beta: live view, image adjustments, measuring, focus stacking, board comparison and recording for USB microscopes.</p></description>
+    </release>
     <release version="0.0.10" date="2026-12-25">
       <description><p>Automatic contrast says when the picture is too dark or too even to adjust.</p></description>
     </release>

@@ -6,6 +6,15 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-25
+
+First beta.
+
+### Fixed
+- The computer no longer goes to sleep during a recording or time lapse, even when the screen may turn off
+- `--device` waits for a camera that is not plugged in yet instead of calling it unusable
+- Try Again works after BenchScope was started with an unusable camera
+
 ## [0.0.10] - 2026-12-25
 
 ### Fixed

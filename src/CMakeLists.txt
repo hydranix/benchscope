@@ -6,9 +6,9 @@ qt_add_qml_module(benchscope_core
     URI io.github.hydranix.benchscope
     VERSION 1.0
     SOURCES
+        app/Inhibitor.cpp app/Inhibitor.h
         app/Log.cpp app/Log.h
         app/RemoteControl.cpp app/RemoteControl.h
-        app/ScreenKeeper.cpp app/ScreenKeeper.h
         app/Settings.cpp app/Settings.h
         app/ShortcutModel.cpp app/ShortcutModel.h
         app/Workbench.cpp app/Workbench.h
