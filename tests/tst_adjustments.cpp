@@ -102,13 +102,13 @@ private Q_SLOTS:
         Frame frame;
         assignImage(frame, image);
         Adjustments adjustments;
-        adjustments.spreadLevels(frame);
+        QVERIFY(adjustments.spreadLevels(frame));
         const QImage result = renderFrame(frame, adjustments.pipeline());
         QVERIFY(qGreen(result.pixel(2, 30)) < 16);
         QVERIFY(qGreen(result.pixel(253, 30)) > 239);
 
         adjustments.reset();
-        adjustments.spreadLevels(solid(QColor(32, 32, 32)));
+        QVERIFY(!adjustments.spreadLevels(solid(QColor(32, 32, 32))));
         QVERIFY(adjustments.isNeutral());
     }
 

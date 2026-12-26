@@ -75,8 +75,9 @@ public:
     Q_INVOKABLE void savePreset(const QString &name);
     Q_INVOKABLE void removePreset(const QString &name);
 
-    // Stretches the brightness of the frame over the full range.
-    void spreadLevels(const Frame &frame);
+    // Stretches the brightness of the frame over the full range. Returns false and changes nothing
+    // when the picture is too even for that.
+    bool spreadLevels(const Frame &frame);
     // Neutralizes the color found around a point of the picture.
     void balanceWhite(const Frame &frame, QPointF imagePoint);
 
